@@ -44,6 +44,8 @@ app.put('/api/store/:id/responsibilities', ResponsibilityController.updateStoreR
 // OTP
 app.get('/api/user/:id/otps/paginated', OTPController.getPaginatedOTPs);
 app.post('/api/otp/insert-new-otp', OTPController.insertNewOTP);
+app.patch('/api/otp/:id/reveal', OTPController.revealOTP);
+app.get('/api/otp/get-otp-histories', OTPController.getOTPHistories)
 
 // Excel
 app.post('/api/excel/sync', ExcelController.importExcel);
@@ -54,6 +56,9 @@ app.put('/api/settings', SettingsController.updateSettings);
 
 // Ingest
 app.post('/ingest', IngestController.handleIngest);
+app.get('/ingest', (req, res) => {
+  res.json({ status: 'success', message: 'Ingest Server is running!' });
+});
 
 // Jobs
 startOtpCleanupJob();

@@ -1,7 +1,7 @@
 import Modal from "./Modal";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { ConfirmationModalProps } from "../types/Props"; 
+import type { ConfirmationModalProps } from "../types/Props";
 
 /**
  * ConfirmationModal Component
@@ -45,7 +45,7 @@ export default function ConfirmationModal({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={resolvedTitle} maxWidth="max-w-sm">
       <div className="flex flex-col items-center text-center py-2 space-y-4">
-        
+
         {/* Ikon Peringatan dengan Warna Tema Dinamis */}
         <div className={`w-14 h-14 rounded-full flex items-center justify-center shrink-0 ${theme.iconBg}`}>
           <AlertTriangle size={28} />

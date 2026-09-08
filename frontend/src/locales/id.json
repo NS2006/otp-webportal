@@ -7,8 +7,8 @@
     "phoneNumber": "Nomor Telepon"
   },
   "manageLayout": {
-    "search_user": "Cari pengguna...",
-    "search_store": "Cari store...",
+    "search_user": "Cari nama atau email pengguna...",
+    "search_store": "Cari nama atau nomor store...",
     "add_user": "Tambah User",
     "add_store": "Tambah Store"
   },
@@ -23,28 +23,40 @@
   "otps": {
     "title": "Log OTP",
     "total": "Log",
-    "search": "Cari OTP / store...",
+    "search": "Cari OTP / toko...",
     "empty": "Tidak ada log OTP yang cocok.",
     "latest": "Terbaru",
     "oldest": "Terlama",
     "filter": "Filter",
     "filterTitle": "Filter Log OTP",
     "loading": "Memuat OTP...",
-    "refreshTitle": "Segarkan Data",
+    "refreshTitle": "Muat Ulang Data",
     "sortTitle": "Ubah Urutan",
     "filterTooltip": "Filter Data",
     "originalMessage": "Pesan Asli",
+    "hiddenMessage": "Pesan disembunyikan",
+    "show": "Tampilkan",
+    "revealTitle": "Tampilkan OTP",
+    "revealMessage": "Apakah Anda yakin ingin menampilkan pesan asli dan kode verifikasi?",
+    "revealConfirm": "Ya, Tampilkan",
     "verificationCode": "Kode Verifikasi",
     "verificationLink": "Tautan Verifikasi",
+    "verificationHidden": "Informasi Verifikasi",
     "openLink": "Buka Tautan",
     "copyCode": "Salin Kode",
     "copyLink": "Salin Tautan",
     "copied": "Tersalin!",
+    "feedback": {
+      "successTitle": "Berhasil!",
+      "revealSuccess": "OTP berhasil ditampilkan.",
+      "errorTitle": "Gagal!",
+      "revealError": "Gagal menampilkan OTP."
+    },
     "filterFields": {
-      "receivedVia": "Channel / Via",
+      "receivedVia": "Saluran / Melalui",
       "type": "Tipe OTP",
-      "startDate": "Dari Tanggal",
-      "endDate": "Sampai Tanggal"
+      "startDate": "Tanggal Mulai",
+      "endDate": "Tanggal Selesai"
     },
     "card": {
       "from": "Dari",
@@ -97,20 +109,21 @@
       "confirmDelete": "Ya, Hapus",
       "cancel": "Batal"
     }
-  },  
+  },
   "sidebar": {
     "adminMode": "Mode Administrator",
     "userMode": "Mode Pengguna",
     "dashboard": "Dashboard",
     "otpLogs": "Log OTP",
-    "assignedStores": "Store Ditugaskan",
-    "adminPanel": "Panel Admin",
+    "assignedStores": "Toko yang Ditugaskan",
+    "adminPanel": "Panel Administrator",
     "manageUsers": "Kelola Pengguna",
-    "manageStores": "Kelola Store",
-    "importExcel": "Impor Excel",
+    "manageStores": "Kelola Toko",
+    "otpHistory": "Riwayat OTP",
+    "importExcel": "Import Excel",
     "systemSettings": "Pengaturan Sistem",
     "language": "Bahasa",
-    "logout": "Keluar"
+    "logout": "Logout"
   },
   "common": {
     "from": "Dari",
@@ -210,12 +223,12 @@
     }
   },
   "manageSettings": {
-    "title": "System Settings",
-    "subtitle": "Configure global parameters and automated jobs for the application.",
-    "sectionTitle": "Auto-Cleanup & Retention",
+    "title": "Pengaturan Sistem",
+    "subtitle": "Konfigurasi parameter global dan tugas otomatis untuk aplikasi.",
+    "sectionTitle": "Pembersihan Otomatis & Retensi",
     "warningTitle": "Peringatan Penghapusan Otomatis",
     "warningText": "Sistem akan menjalankan pembersihan otomatis setiap tengah malam untuk menghapus log OTP secara permanen yang usianya melebihi batas waktu di bawah ini.",
-    "labelRetention": "OTP Retention Period (Days)",
+    "labelRetention": "Periode Retensi OTP (Hari)",
     "daysUnit": "Hari",
     "recommendation": "Direkomendasikan: 7 - 14 Hari untuk menjaga performa database.",
     "saving": "Menyimpan...",
@@ -225,6 +238,41 @@
       "successMessage": "Pengaturan sistem berhasil diperbarui.",
       "errorTitle": "Gagal!",
       "errorMessage": "Gagal menyimpan pengaturan."
+    }
+  },
+  "otpHistory": {
+    "title": "Histori OTP",
+    "subtitle": "Histori OTP yang diterima dan aktivitas reveal OTP.",
+    "dataRecords": "Data Rekaman",
+    "totalEntries": "total data",
+    "filter": "Filter",
+    "filterTitle": "Filter Data",
+    "searchPlaceholder": "Cari berdasarkan toko, pengirim, nama, atau email...",
+    "unknownSender": "Pengirim Tidak Diketahui",
+    "empty": "Tidak ada histori OTP yang cocok dengan pencarian Anda.",
+    "loading": "Mengambil data histori OTP...",
+    "columns": {
+      "receivedDate": "Waktu Diterima",
+      "channel": "Saluran",
+      "store": "Toko",
+      "sender": "Pengirim",
+      "revealStatus": "Status Reveal",
+      "revealedBy": "Direveal Oleh"
+    },
+    "status": {
+      "revealed": "Ditampilkan",
+      "hidden": "Tersembunyi"
+    },
+    "pagination": {
+      "showingPage": "Menampilkan halaman",
+      "of": "dari"
+    },
+    "filterFields": {
+      "receivedVia": "Saluran (Channel)",
+      "receivedStartDate": "Diterima (Tanggal Awal)",
+      "receivedEndDate": "Diterima (Tanggal Akhir)",
+      "revealStartDate": "Direveal (Tanggal Awal)",
+      "revealEndDate": "Direveal (Tanggal Akhir)"
     }
   }
 }

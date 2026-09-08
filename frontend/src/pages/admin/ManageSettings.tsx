@@ -47,9 +47,17 @@ export default function ManageSettings() {
 
     try {
       await SettingsService.updateSettings(retentionDays);
-      showFeedbackModal("success", t("manageSettings.feedback.successTitle", "Tersimpan!"), t("manageSettings.feedback.successMessage", "Pengaturan sistem berhasil diperbarui."));
+      showFeedbackModal(
+        "success", 
+        t("manageSettings.feedback.successTitle", "Saved!"), 
+        t("manageSettings.feedback.successMessage", "System settings updated successfully.")
+      );
     } catch (error: any) {
-      showFeedbackModal("error", t("manageSettings.feedback.errorTitle", "Gagal!"), error.message || t("manageSettings.feedback.errorMessage", "Gagal menyimpan pengaturan."));
+      showFeedbackModal(
+        "error", 
+        t("manageSettings.feedback.errorTitle", "Failed!"), 
+        error.message || t("manageSettings.feedback.errorMessage", "Failed to save settings.")
+      );
     } finally {
       setIsSaving(false);
     }
@@ -74,8 +82,12 @@ export default function ManageSettings() {
             <Settings size={24} />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-800">{t("manageSettings.title", "System Settings")}</h2>
-            <p className="text-sm text-gray-500">{t("manageSettings.subtitle", "Configure global parameters and automated jobs for the application.")}</p>
+            <h2 className="text-xl font-bold text-slate-800">
+              {t("manageSettings.title", "System Settings")}
+            </h2>
+            <p className="text-sm text-gray-500">
+              {t("manageSettings.subtitle", "Configure global parameters and automated jobs for the application.")}
+            </p>
           </div>
         </div>
       </div>
@@ -87,7 +99,9 @@ export default function ManageSettings() {
         <div className="p-6 border-b border-gray-100 bg-gray-50/50">
           <div className="flex items-center gap-2">
             <Clock size={18} className="text-slate-600" />
-            <h3 className="font-semibold text-slate-800">{t("manageSettings.sectionTitle", "Auto-Cleanup & Retention")}</h3>
+            <h3 className="font-semibold text-slate-800">
+              {t("manageSettings.sectionTitle", "Auto-Cleanup & Retention")}
+            </h3>
           </div>
         </div>
 
@@ -97,8 +111,10 @@ export default function ManageSettings() {
           <div className="bg-amber-50 border border-amber-100 rounded-lg p-4 flex gap-3">
             <ShieldAlert className="text-amber-600 shrink-0 mt-0.5" size={18} />
             <div className="text-sm text-amber-800">
-              <strong className="block mb-1">{t("manageSettings.warningTitle", "Peringatan Penghapusan Otomatis")}</strong>
-              {t("manageSettings.warningText", "Sistem akan menjalankan pembersihan otomatis setiap tengah malam untuk menghapus log OTP secara permanen yang usianya melebihi batas waktu di bawah ini.")}
+              <strong className="block mb-1">
+                {t("manageSettings.warningTitle", "Automated Deletion Warning")}
+              </strong>
+              {t("manageSettings.warningText", "The system will run an automated cleanup every midnight to permanently delete OTP logs that exceed the time limit below.")}
             </div>
           </div>
 
@@ -117,10 +133,12 @@ export default function ManageSettings() {
                 className="w-32 border border-gray-200 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-slate-800"
                 required
               />
-              <span className="text-sm text-gray-500 font-medium">{t("manageSettings.daysUnit", "Hari")}</span>
+              <span className="text-sm text-gray-500 font-medium">
+                {t("manageSettings.daysUnit", "Days")}
+              </span>
             </div>
             <p className="text-xs text-gray-400 mt-2">
-              {t("manageSettings.recommendation", "Direkomendasikan: 7 - 14 Hari untuk menjaga performa database.")}
+              {t("manageSettings.recommendation", "Recommended: 7 - 14 Days to maintain database performance.")}
             </p>
           </div>
 
@@ -132,7 +150,12 @@ export default function ManageSettings() {
               className="flex items-center gap-2 px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-semibold transition-colors disabled:opacity-50"
             >
               {isSaving ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
-              <span>{isSaving ? t("manageSettings.saving", "Menyimpan...") : t("manageSettings.saveButton", "Simpan Pengaturan")}</span>
+              <span>
+                {isSaving 
+                  ? t("manageSettings.saving", "Saving...") 
+                  : t("manageSettings.saveButton", "Save Settings")
+                }
+              </span>
             </button>
           </div>
 

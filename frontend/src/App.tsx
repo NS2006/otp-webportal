@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react';
 
 import MainLayout from './layouts/MainLayout';
 import ManageLayout from './layouts/ManageLayout';
+import OTPHistory from './pages/admin/OTPHistory';
 
 // Mengambil base URL dari environment variable frontend (Vite) dengan fallback localhost
 export const API_BASE_URL = import.meta.env.VITE_SERVER_BACKEND_URL || 'http://localhost:3000';
@@ -82,6 +83,7 @@ function App() {
               <Route element={<AdminRoute />}>
                 <Route path="/admin/settings" element={<ManageSettings />} />
                 <Route path="/admin/import-excel" element={<ImportExcel />} />
+                <Route path="/admin/otp-reveals" element={<OTPHistory />} />
                 
                 {/* Grup Rute yang Menggunakan ManageLayout */}
                 <Route element={<ManageLayout />}>

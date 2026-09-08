@@ -73,7 +73,6 @@ export default function ManageUsers() {
         t("manageUsers.feedback.statusChanged", { name: user.name, status: newStatus ? t("manageUsers.active", "Active") : t("manageUsers.inactive", "Inactive") })
       );
     } catch (error: any) {
-      console.error("Error changing user status:", error);
       showFeedbackModal("error", t("manageUsers.feedback.errorTitle", "Gagal!"), error.message || t("manageUsers.feedback.statusError", "Gagal mengubah status user."));
     }
   };

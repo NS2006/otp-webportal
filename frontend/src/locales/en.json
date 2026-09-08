@@ -7,8 +7,8 @@
     "phoneNumber": "Phone Number"
   },
   "manageLayout": {
-    "search_user": "Search users...",
-    "search_store": "Search stores...",
+    "search_user": "Search user name or email...",
+    "search_store": "Search store name or phone number...",
     "add_user": "Add User",
     "add_store": "Add Store"
   },
@@ -34,12 +34,24 @@
     "sortTitle": "Change Sort Order",
     "filterTooltip": "Filter Data",
     "originalMessage": "Original Message",
+    "hiddenMessage": "Message hidden",
+    "show": "Show",
+    "revealTitle": "Show OTP",
+    "revealMessage": "Are you sure you want to show the original message and verification code?",
+    "revealConfirm": "Yes, Show",
     "verificationCode": "Verification Code",
     "verificationLink": "Verification Link",
+    "verificationHidden": "Verification Information",
     "openLink": "Open Link",
     "copyCode": "Copy Code",
     "copyLink": "Copy Link",
     "copied": "Copied!",
+    "feedback": {
+      "successTitle": "Success!",
+      "revealSuccess": "OTP has been successfully revealed.",
+      "errorTitle": "Error!",
+      "revealError": "Failed to reveal OTP."
+    },
     "filterFields": {
       "receivedVia": "Channel / Via",
       "type": "OTP Type",
@@ -104,9 +116,10 @@
     "dashboard": "Dashboard",
     "otpLogs": "OTP Logs",
     "assignedStores": "Assigned Stores",
-    "adminPanel": "Admin Panel",
+    "adminPanel": "Administrator Panel",
     "manageUsers": "Manage Users",
     "manageStores": "Manage Stores",
+    "otpHistory": "OTP History",
     "importExcel": "Import Excel",
     "systemSettings": "System Settings",
     "language": "Language",
@@ -213,8 +226,8 @@
     "title": "System Settings",
     "subtitle": "Configure global parameters and automated jobs for the application.",
     "sectionTitle": "Auto-Cleanup & Retention",
-    "warningTitle": "Auto-Cleanup Warning",
-    "warningText": "The system will run an automated cleanup every midnight to permanently delete OTP logs older than the time limit specified below.",
+    "warningTitle": "Automated Deletion Warning",
+    "warningText": "The system will run an automated cleanup every midnight to permanently delete OTP logs that exceed the time limit below.",
     "labelRetention": "OTP Retention Period (Days)",
     "daysUnit": "Days",
     "recommendation": "Recommended: 7 - 14 Days to maintain database performance.",
@@ -222,9 +235,44 @@
     "saveButton": "Save Settings",
     "feedback": {
       "successTitle": "Saved!",
-      "successMessage": "System settings successfully updated.",
+      "successMessage": "System settings updated successfully.",
       "errorTitle": "Failed!",
       "errorMessage": "Failed to save settings."
+    }
+  },
+  "otpHistory": {
+    "title": "OTP History",
+    "subtitle": "History of received OTPs and reveal activities.",
+    "dataRecords": "Data Records",
+    "totalEntries": "total entries",
+    "filter": "Filter",
+    "filterTitle": "Filter Records",
+    "searchPlaceholder": "Search by store, sender, user name, or user email...",
+    "unknownSender": "Unknown Sender",
+    "empty": "No OTP history found matching your criteria.",
+    "loading": "Fetching OTP records...",
+    "columns": {
+      "receivedDate": "Received Date",
+      "channel": "Channel",
+      "store": "Store",
+      "sender": "Sender",
+      "revealStatus": "Reveal Status",
+      "revealedBy": "Revealed By"
+    },
+    "status": {
+      "revealed": "Revealed",
+      "hidden": "Hidden"
+    },
+    "pagination": {
+      "showingPage": "Showing page",
+      "of": "of"
+    },
+    "filterFields": {
+      "receivedVia": "Channel",
+      "receivedStartDate": "Received Start Date",
+      "receivedEndDate": "Received End Date",
+      "revealStartDate": "Revealed Start Date",
+      "revealEndDate": "Revealed End Date"
     }
   }
 }
