@@ -631,41 +631,6 @@ Format Excel harus mengikuti template yang digunakan oleh implementasi Frontend 
 
 ---
 
-# Pertimbangan Keamanan
-
-## Private Key
-
-Private key device merupakan authentication material yang sensitif.
-
-* Jangan commit private key ke GitHub.
-* Jangan menempatkan private key secara langsung di source code.
-* Jangan membagikan QR provisioning secara sembarangan.
-* Jangan menampilkan private key pada log.
-* Jangan mengirimkan private key ke Backend.
-
-Backend hanya membutuhkan public key yang terkait dengan device tersebut.
-
-## Digital Signature
-
-Setiap ingest request diauthentikasi menggunakan:
-```text
-ECDSA P-256
-+
-SHA-256
-```
-
-Backend menggunakan public key yang telah terdaftar untuk device tersebut untuk memverifikasi signature.
-
-## HTTPS
-
-Gunakan HTTPS ketika Backend dapat diakses melalui internet.
-
-HTTP dapat digunakan untuk development pada jaringan lokal, tetapi HTTP tidak mengenkripsi traffic antara Android device dan server.
-
-Oleh karena itu, jika menggunakan HTTP, isi notification dan data request lainnya berpotensi dapat dilihat oleh pihak yang memiliki akses ke jaringan tersebut.
-
----
-
 # Development Command
 
 ## Backend
