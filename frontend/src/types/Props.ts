@@ -24,7 +24,7 @@ export type ConfirmationModalProps = {
 export type AssignButtonProps = {
   targetId: number;
   targetName: string;
-  targetType: "user" | "store";
+  targetType: "user" | "store" | "device";
   onAssigned: () => void; // Callback untuk memuat ulang data tabel di komponen parent
 };
 
@@ -33,7 +33,7 @@ export type ViewResponsibilitiesModalProps = {
   isOpen: boolean;
   onClose: () => void;
   targetName: string;
-  targetType: "user" | "store";
+  targetType: "user" | "store" | "device";
   items: any[];
 };
 
@@ -60,7 +60,7 @@ export type ManageEntityTableProps<T> = {
     type: string;
     placeholder: string;
   }[];
-  targetType: "user" | "store";
+  targetType: "user" | "store" | "device";
   renderActions?: (item: T) => React.ReactNode; 
 };
 

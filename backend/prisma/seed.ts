@@ -73,7 +73,7 @@ async function main() {
   // =====================================================================
   const channels = ['WA', 'WA4B', 'SMS'];
   const types = ['code', 'link'];
-  
+
   console.log('Generating OTPs with AES-256-GCM encryption...');
 
   for (let i = 0; i < 20; i++) {
@@ -82,37 +82,37 @@ async function main() {
     const randomSender = senders[Math.floor(Math.random() * senders.length)]!;
     const randomVia = channels[Math.floor(Math.random() * channels.length)]!;
     const randomType = types[Math.floor(Math.random() * types.length)]!;
-    
+
     // Generate dates (scattered over the last 5 days)
     const date = new Date();
     date.setHours(date.getHours() - Math.floor(Math.random() * 120));
 
     // Generate Plaintext Code & Message
-    const plainCode = randomType === 'code' 
+    const plainCode = randomType === 'code'
       ? Math.floor(100000 + Math.random() * 900000).toString() // e.g. "823910"
-      : `https://verify.com/v/${crypto.randomUUID().slice(0,8)}`; // e.g. "https://verify.com/v/a1b2c3d4"
-    
+      : `https://verify.com/v/${crypto.randomUUID().slice(0, 8)}`; // e.g. "https://verify.com/v/a1b2c3d4"
+
     const plainMessage = `Ini adalah pesan OTP rahasia Anda: ${plainCode}. Jangan berikan kepada siapapun.`;
 
-    // 🔥 ENCRYPT THE DATA
+    // ENCRYPT THE DATA
     const encryptedCodeData = encrypt(plainCode);
     const encryptedMessageData = encrypt(plainMessage);
 
     // Randomize reveal status
     const isRevealed = Math.random() > 0.5;
-    const randomUser = users[Math.floor(Math.random() * users.length)]!;    
+    const randomUser = users[Math.floor(Math.random() * users.length)]!;
 
     await prisma.otp.create({
       data: {
         receivedDate: date,
         receivedVia: randomVia,
         type: randomType,
-        
+
         // Save encrypted Code
         code: encryptedCodeData.encrypted,
         codeNonce: encryptedCodeData.nonce,
         codeAuthTag: encryptedCodeData.authTag,
-        
+
         // Save encrypted Message
         message: encryptedMessageData.encrypted,
         messageNonce: encryptedMessageData.nonce,
@@ -120,9 +120,9 @@ async function main() {
 
         storeId: randomStore.id,
         senderId: randomSender.id,
-        
+
         isRevealed: isRevealed,
-        
+
         // If it's revealed, magically create the relation too!
         ...(isRevealed && {
           reveal: {

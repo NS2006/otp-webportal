@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+
 import {
   LayoutDashboard,
   LogOut,
@@ -10,18 +11,27 @@ import {
   FileSpreadsheet,
   Globe,
   History,
+  Smartphone,
 } from 'lucide-react';
+
 import { useTranslation } from 'react-i18next';
 import i18n from '../locales/i18next';
-
 import type { SidebarProps } from '../types/Props';
 
 /**
  * Sidebar Component
  * 
- * Komponen sidebar navigasi utama yang menampilkan UI berdasarkan hak akses (Admin / User), scroll sections, menu, language switcher, serta logout.
+ * Komponen sidebar navigasi utama yang menampilkan UI berdasarkan hak akses (Admin / User),
+ * scroll sections, menu, language switcher, serta logout.
  */
-export default function Sidebar({ isAdmin, activeSection, onScrollToTop, onScrollToSection, onLogout }: SidebarProps) {
+export default function Sidebar({
+  isAdmin,
+  activeSection,
+  onScrollToTop,
+  onScrollToSection,
+  onLogout
+}: SidebarProps) {
+
   const { t } = useTranslation();
 
   /**
@@ -57,7 +67,10 @@ export default function Sidebar({ isAdmin, activeSection, onScrollToTop, onScrol
 
       {/* Header Sidebar: Logo Aplikasi & Status Mode Pengguna */}
       <div className="p-6">
-        <h1 className="text-2xl font-bold text-emerald-400">OTP Portal</h1>
+        <h1 className="text-2xl font-bold text-emerald-400">
+          OTP Portal
+        </h1>
+
         <p className="text-xs text-gray-400 mt-1">
           {isAdmin ? t("sidebar.adminMode") : t("sidebar.userMode")}
         </p>
@@ -68,24 +81,36 @@ export default function Sidebar({ isAdmin, activeSection, onScrollToTop, onScrol
 
         {/* Bagian User Section */}
         <div className="space-y-2">
-          <button onClick={onScrollToTop} className={getScrollMenuClasses(activeSection === 'dashboard')}>
+
+          <button
+            onClick={onScrollToTop}
+            className={getScrollMenuClasses(activeSection === 'dashboard')}
+          >
             <LayoutDashboard size={20} />
             <span>{t("sidebar.dashboard")}</span>
           </button>
 
-          <button onClick={() => onScrollToSection('otps-section', 'otps')} className={getScrollMenuClasses(activeSection === 'otps')}>
+          <button
+            onClick={() => onScrollToSection('otps-section', 'otps')}
+            className={getScrollMenuClasses(activeSection === 'otps')}
+          >
             <KeyRound size={20} />
             <span>{t("sidebar.otpLogs")}</span>
           </button>
 
-          <button onClick={() => onScrollToSection('stores-section', 'stores')} className={getScrollMenuClasses(activeSection === 'stores')}>
+          <button
+            onClick={() => onScrollToSection('stores-section', 'stores')}
+            className={getScrollMenuClasses(activeSection === 'stores')}
+          >
             <Store size={20} />
             <span>{t("sidebar.assignedStores")}</span>
           </button>
+
         </div>
 
         {isAdmin && (
           <div className="space-y-2 pt-4 border-t border-slate-800">
+
             <p className="px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-2">
               <ShieldAlert size={14} />
               {t("sidebar.adminPanel")}
@@ -115,6 +140,15 @@ export default function Sidebar({ isAdmin, activeSection, onScrollToTop, onScrol
               <span>{t("sidebar.manageStores")}</span>
             </NavLink>
 
+            {/* Device Management */}
+            <NavLink
+              to="/admin/devices"
+              className={getNavMenuClasses}
+            >
+              <Smartphone size={20} />
+              <span>{t("sidebar.manageDevices")}</span>
+            </NavLink>
+
             <NavLink
               to="/admin/import-excel"
               className={getNavMenuClasses}
@@ -130,8 +164,10 @@ export default function Sidebar({ isAdmin, activeSection, onScrollToTop, onScrol
               <Settings size={20} />
               <span>{t("sidebar.systemSettings")}</span>
             </NavLink>
+
           </div>
         )}
+
       </nav>
 
       {/* Footer / Utilities Section (Language Switcher & Logout */}
@@ -139,11 +175,14 @@ export default function Sidebar({ isAdmin, activeSection, onScrollToTop, onScrol
 
         {/* Tombol Language Switcher */}
         <div className="flex items-center justify-between px-3 py-2 bg-slate-800/60 rounded-xl border border-slate-800">
+
           <div className="flex items-center gap-2 text-gray-400 text-xs font-medium">
             <Globe size={16} />
             <span>{t("sidebar.language")}</span>
           </div>
+
           <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-lg">
+
             <button
               onClick={() => changeLanguage('id')}
               className={`px-2.5 py-1 text-[11px] font-bold rounded transition-all ${i18n.language === 'id'
@@ -153,6 +192,7 @@ export default function Sidebar({ isAdmin, activeSection, onScrollToTop, onScrol
             >
               ID
             </button>
+
             <button
               onClick={() => changeLanguage('en')}
               className={`px-2.5 py-1 text-[11px] font-bold rounded transition-all ${i18n.language === 'en'
@@ -162,6 +202,7 @@ export default function Sidebar({ isAdmin, activeSection, onScrollToTop, onScrol
             >
               EN
             </button>
+
           </div>
         </div>
 
@@ -176,6 +217,7 @@ export default function Sidebar({ isAdmin, activeSection, onScrollToTop, onScrol
         </a>
 
       </div>
+
     </aside>
   );
 }

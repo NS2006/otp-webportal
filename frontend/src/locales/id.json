@@ -9,8 +9,10 @@
   "manageLayout": {
     "search_user": "Cari nama atau email pengguna...",
     "search_store": "Cari nama atau nomor store...",
+    "search_device": "Cari id perangkat...",
     "add_user": "Tambah User",
-    "add_store": "Tambah Store"
+    "add_store": "Tambah Store",
+    "add_device": "Tambah Perangkat"
   },
   "stores": {
     "title": "Store yang Ditugaskan",
@@ -119,6 +121,7 @@
     "adminPanel": "Panel Administrator",
     "manageUsers": "Kelola Pengguna",
     "manageStores": "Kelola Toko",
+    "manageDevices": "Kelola Perangkat",
     "otpHistory": "Riwayat OTP",
     "importExcel": "Import Excel",
     "systemSettings": "Pengaturan Sistem",
@@ -186,6 +189,54 @@
       "deleteMessage": "Apakah Anda yakin ingin menghapus store \"{{name}}\"? Tindakan ini tidak dapat dibatalkan.",
       "confirmDelete": "Ya, Hapus",
       "cancel": "Batal"
+    }
+  },
+  "manageDevices": {
+    "entityTitle": "Device",
+    "form": {
+      "deviceId": "ID Device"
+    },
+    "columns": {
+      "deviceId": "ID DEVICE"
+    },
+    "actions": {
+      "delete": "Hapus Device",
+      "deleteLabel": "Hapus"
+    },
+    "feedback": {
+      "successTitle": "Berhasil!",
+      "deleted": "Device {{deviceId}} berhasil dihapus.",
+      "errorTitle": "Gagal!",
+      "deleteError": "Gagal menghapus device."
+    },
+    "modal": {
+      "deleteTitle": "Hapus Device",
+      "deleteMessage": "Apakah Anda yakin ingin menghapus device {{deviceId}}?",
+      "confirmDelete": "Ya, Hapus",
+      "cancel": "Batal"
+    }
+  },
+  "manageEntityTable": {
+    "addNew": "Tambah {{entity}} Baru",
+    "cancel": "Batal",
+    "save": "Simpan {{entity}}",
+    "saving": "Menyimpan...",
+    "noItemsFound": "Tidak Ada {{entity}} yang Ditemukan",
+    "noItemsRegistered": "Belum ada {{entity}} yang terdaftar di sistem.",
+    "noSearchResults": "Tidak ada hasil yang cocok dengan \"{{query}}\".",
+    "showing": "Menampilkan",
+    "to": "sampai",
+    "of": "dari",
+    "data": "data",
+    "previousPage": "Halaman Sebelumnya",
+    "nextPage": "Halaman Berikutnya",
+    "page": "Halaman {{current}} dari {{total}}",
+    "actions": "AKSI",
+    "feedback": {
+      "successTitle": "Berhasil!",
+      "addSuccess": "{{entity}} baru berhasil ditambahkan.",
+      "errorTitle": "Gagal!",
+      "addError": "Gagal menambahkan {{entity}}."
     }
   },
   "viewResponsibilitiesModal": {

@@ -106,3 +106,11 @@ model SystemSetting {
 
   @@map("system_settings")
 }
+
+model Device {
+
+  id               String @id 
+  publicKey        String @db.Text
+
+  @@map("devices")
+}

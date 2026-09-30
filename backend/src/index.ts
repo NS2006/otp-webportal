@@ -1,10 +1,10 @@
 import express from 'express';
-import { createServer } from 'http';
 import cors from 'cors';
 import 'dotenv/config';
 
 import * as UserController from './controllers/UserController.js';
 import * as StoreController from './controllers/StoreController.js';
+import * as DeviceController from './controllers/DeviceController.js';
 import * as ExcelController from './controllers/ExcelController.js';
 import * as ResponsibilityController from './controllers/ResponsibilityController.js';
 import * as OTPController from './controllers/OTPController.js';
@@ -34,6 +34,11 @@ app.get('/api/store', StoreController.getStores);
 app.post('/api/store', StoreController.createStore);
 app.delete('/api/store/:id/', StoreController.deleteStore);
 
+// Device
+app.get('/api/device', DeviceController.getDevices);
+app.post('/api/device', DeviceController.createDevice);
+app.delete('/api/device/:id/', DeviceController.deleteDevice);
+
 // Responsibility
 app.get('/api/user/:id/responsibilities', ResponsibilityController.getUserResponsibilities);
 app.put('/api/user/:id/responsibilities', ResponsibilityController.updateUserResponsibilities);
@@ -55,8 +60,8 @@ app.get('/api/settings', SettingsController.getSettings);
 app.put('/api/settings', SettingsController.updateSettings);
 
 // Ingest
-app.post('/ingest', IngestController.handleIngest);
-app.get('/ingest', (req, res) => {
+app.post('/dangerously-skip-login/ingest', IngestController.handleIngest);
+app.get('/dangerously-skip-login/ingest', (req, res) => {
   res.json({ status: 'success', message: 'Ingest Server is running!' });
 });
 
@@ -74,6 +79,6 @@ app.listen(PORT, () => {
   console.log('║        OTP Portal & Ingest Server - Started      ║');
   console.log('╚══════════════════════════════════════════════════╝');
   console.log(`Server URL : http://localhost:${PORT}`);
-  console.log(`Ingest API : http://localhost:${PORT}/ingest`);
+  console.log(`Ingest API : http://localhost:${PORT}/dangerously-skip-login/ingest`);
   console.log('');
 });

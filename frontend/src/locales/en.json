@@ -9,8 +9,10 @@
   "manageLayout": {
     "search_user": "Search user name or email...",
     "search_store": "Search store name or phone number...",
+    "search_device": "Search device id...",
     "add_user": "Add User",
-    "add_store": "Add Store"
+    "add_store": "Add Store",
+    "add_device": "Add Device"
   },
   "stores": {
     "title": "Assigned Stores",
@@ -119,6 +121,7 @@
     "adminPanel": "Administrator Panel",
     "manageUsers": "Manage Users",
     "manageStores": "Manage Stores",
+    "manageDevices": "Manage Devices",
     "otpHistory": "OTP History",
     "importExcel": "Import Excel",
     "systemSettings": "System Settings",
@@ -186,6 +189,54 @@
       "deleteMessage": "Are you sure you want to delete store \"{{name}}\"? This action cannot be undone.",
       "confirmDelete": "Yes, Delete",
       "cancel": "Cancel"
+    }
+  },
+  "manageDevices": {
+    "entityTitle": "Device",
+    "form": {
+      "deviceId": "Device ID"
+    },
+    "columns": {
+      "deviceId": "DEVICE ID"
+    },
+    "actions": {
+      "delete": "Delete Device",
+      "deleteLabel": "Delete"
+    },
+    "feedback": {
+      "successTitle": "Success!",
+      "deleted": "Device {{deviceId}} has been deleted successfully.",
+      "errorTitle": "Failed!",
+      "deleteError": "Failed to delete device."
+    },
+    "modal": {
+      "deleteTitle": "Delete Device",
+      "deleteMessage": "Are you sure you want to delete device {{deviceId}}?",
+      "confirmDelete": "Yes, Delete",
+      "cancel": "Cancel"
+    }
+  },
+  "manageEntityTable": {
+    "addNew": "Add New {{entity}}",
+    "cancel": "Cancel",
+    "save": "Save {{entity}}",
+    "saving": "Saving...",
+    "noItemsFound": "No {{entity}}s Found",
+    "noItemsRegistered": "There are no {{entity}}s registered in the system yet.",
+    "noSearchResults": "No results match \"{{query}}\".",
+    "showing": "Showing",
+    "to": "to",
+    "of": "of",
+    "data": "data",
+    "previousPage": "Previous Page",
+    "nextPage": "Next Page",
+    "page": "Page {{current}} of {{total}}",
+    "actions": "ACTIONS",
+    "feedback": {
+      "successTitle": "Success!",
+      "addSuccess": "{{entity}} was added successfully.",
+      "errorTitle": "Failed!",
+      "addError": "Failed to add {{entity}}."
     }
   },
   "viewResponsibilitiesModal": {

@@ -43,3 +43,7 @@ export type UserResponsibility = {
   storeId: number;
   store: Store; 
 };
+
+export type Device = { 
+  id: string; 
+};

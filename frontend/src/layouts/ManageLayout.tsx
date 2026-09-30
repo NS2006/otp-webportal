@@ -36,8 +36,14 @@ export default function ManageLayout() {
   const parentContext = useOutletContext<LayoutContextType>();
   
   // Mengecek halaman aktif saat ini
-  const isUsersPage = location.pathname.includes('users');
-  const entityKey = isUsersPage ? 'user' : 'store';
+  const isUsersPage = location.pathname.includes("users");
+  const isDevicesPage = location.pathname.includes("devices");
+
+  const entityKey = isUsersPage
+    ? "user"
+    : isDevicesPage
+    ? "device"
+    : "store";
 
   /**
    * Mereset query pencarian menjadi kosong setiap kali rute URL berubah.

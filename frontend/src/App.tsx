@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react';
 import MainLayout from './layouts/MainLayout';
 import ManageLayout from './layouts/ManageLayout';
 import OTPHistory from './pages/admin/OTPHistory';
+import ManageDevices from './pages/admin/ManageDevices';
 
 // Mengambil base URL dari environment variable frontend (Vite) dengan fallback localhost
 export const API_BASE_URL = import.meta.env.VITE_SERVER_BACKEND_URL || 'http://localhost:3000';
@@ -89,6 +90,7 @@ function App() {
                 <Route element={<ManageLayout />}>
                   <Route path="/admin/stores" element={<ManageStores />} />
                   <Route path="/admin/users" element={<ManageUsers />} />
+                  <Route path="/admin/devices" element={<ManageDevices />} />
                 </Route>
               </Route>
 
