@@ -5,17 +5,23 @@ import {
     ArrowUpDown,
     ArrowUp,
     ArrowDown,
-    ChevronLeft,
-    ChevronRight,
 } from "lucide-react";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 
 import { useOutletContext } from "react-router-dom";
 
 import { useTranslation } from "react-i18next";
 
-import Modal from "./Modal";
+import {
+    BlueButton,
+    BlueEmptyState,
+    BlueModal,
+    BluePagination,
+    BlueSpinner,
+    BlueTextField,
+    cx,
+} from "./blue";
 
 import type { LayoutContextType } from "../layouts/MainLayout";
 
@@ -60,6 +66,9 @@ export default function ManageEntityTable<
     const [formData, setFormData] = useState<Record<string, string>>({});
 
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    // ID unik form agar tombol submit di footer modal tetap terhubung ke form
+    const formId = useId();
 
     // State untuk pengaturan pengurutan tabel (sorting)
     const [sortField, setSortField] = useState<string>("id");
@@ -218,8 +227,8 @@ export default function ManageEntityTable<
     return (
         <>
             {/* Modal Dialog Form Tambah Entitas Baru */}
-            <Modal
-                isOpen={isAddModalOpen}
+            <BlueModal
+                open={isAddModalOpen}
 
                 onClose={() =>
                     setIsAddModalOpen(false)
@@ -232,65 +241,30 @@ export default function ManageEntityTable<
                         entity: entityTitle,
                     }
                 )}
-            >
-                <form
-                    onSubmit={handleSubmit}
-                    className="space-y-4"
-                >
-                    {formFields.map((field) => (
-                        <div key={field.name}>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                {field.label}
-                            </label>
 
-                            <input
-                                type={field.type}
+                size="sm"
 
-                                value={
-                                    formData[field.name] ||
-                                    ""
-                                }
-
-                                onChange={(e) =>
-                                    handleInputChange(
-                                        field.name,
-                                        e.target.value
-                                    )
-                                }
-
-                                required
-
-                                className="w-full border border-gray-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm"
-
-                                placeholder={
-                                    field.placeholder
-                                }
-                            />
-                        </div>
-                    ))}
-
-                    <div className="flex justify-end gap-3 mt-6">
-                        <button
-                            type="button"
-
+                footer={
+                    <>
+                        <BlueButton
+                            prominence="secondary"
+                            size="sm"
                             onClick={() =>
                                 setIsAddModalOpen(false)
                             }
-
-                            className="px-4 py-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors font-medium text-sm"
                         >
                             {t(
                                 "manageEntityTable.cancel",
                                 "Batal"
                             )}
-                        </button>
+                        </BlueButton>
 
-                        <button
+                        {/* Tombol submit berada di footer modal dan terhubung ke form melalui atribut form */}
+                        <BlueButton
                             type="submit"
-
-                            disabled={isSubmitting}
-
-                            className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors font-medium text-sm disabled:opacity-50"
+                            form={formId}
+                            size="sm"
+                            loading={isSubmitting}
                         >
                             {isSubmitting
                                 ? t(
@@ -304,70 +278,254 @@ export default function ManageEntityTable<
                                           entity: entityTitle,
                                       }
                                   )}
-                        </button>
-                    </div>
+                        </BlueButton>
+                    </>
+                }
+            >
+                <form
+                    id={formId}
+                    onSubmit={handleSubmit}
+                    className="space-y-4"
+                >
+                    {formFields.map((field) => (
+                        <BlueTextField
+                            key={field.name}
+
+                            label={field.label}
+
+                            fieldSize="md"
+
+                            type={field.type}
+
+                            value={
+                                formData[field.name] ||
+                                ""
+                            }
+
+                            onChange={(e) =>
+                                handleInputChange(
+                                    field.name,
+                                    e.target.value
+                                )
+                            }
+
+                            required
+
+                            placeholder={
+                                field.placeholder
+                            }
+                        />
+                    ))}
                 </form>
-            </Modal>
+            </BlueModal>
 
-            {/* Tampilan Kondisional Jika Data Kosong */}
-            {sortedItems.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full min-h-100 text-gray-400">
-                    {targetType === "user" ? (
-                        <Users
-                            size={64}
-                            className="mb-4 text-gray-300"
-                        />
-                    ) : targetType === "device" ? (
-                        <Smartphone
-                            size={64}
-                            className="mb-4 text-gray-300"
-                        />
-                    ) : (
-                        <StoreIcon
-                            size={64}
-                            className="mb-4 text-gray-300"
-                        />
-                    )}
+            {isLoading && items.length === 0 ? (
+                /* Indikator Loading Saat Data Pertama Kali Dimuat */
+                <div
+                    className="flex items-center justify-center h-full min-h-100"
+                    aria-busy="true"
+                >
+                    <BlueSpinner size="lg" />
+                </div>
+            ) : sortedItems.length === 0 ? (
+                /* Tampilan Kondisional Jika Data Kosong */
+                <div className="flex items-center justify-center h-full min-h-100">
+                    <BlueEmptyState
+                        icon={
+                            targetType === "user" ? (
+                                <Users size={28} />
+                            ) : targetType === "device" ? (
+                                <Smartphone size={28} />
+                            ) : (
+                                <StoreIcon size={28} />
+                            )
+                        }
 
-                    <h2 className="text-xl font-semibold text-slate-700 mb-2">
-                        {t(
+                        title={t(
                             "manageEntityTable.noItemsFound",
                             "Tidak Ada {{entity}} yang Ditemukan",
                             {
                                 entity: entityTitle,
                             }
                         )}
-                    </h2>
 
-                    <p className="text-sm">
-                        {items.length === 0
-                            ? t(
-                                  "manageEntityTable.noItemsRegistered",
-                                  "Belum ada {{entity}} yang terdaftar di sistem.",
-                                  {
-                                      entity: entityTitle.toLowerCase(),
-                                  }
-                              )
-                            : t(
-                                  "manageEntityTable.noSearchResults",
-                                  "Tidak ada hasil yang cocok dengan \"{{query}}\".",
-                                  {
-                                      query: searchQuery,
-                                  }
-                              )}
-                    </p>
+                        description={
+                            items.length === 0
+                                ? t(
+                                      "manageEntityTable.noItemsRegistered",
+                                      "Belum ada {{entity}} yang terdaftar di sistem.",
+                                      {
+                                          entity: entityTitle.toLowerCase(),
+                                      }
+                                  )
+                                : t(
+                                      "manageEntityTable.noSearchResults",
+                                      "Tidak ada hasil yang cocok dengan \"{{query}}\".",
+                                      {
+                                          query: searchQuery,
+                                      }
+                                  )
+                        }
+                    />
                 </div>
             ) : (
                 <div className="space-y-4">
-                    {/* Top Bar: Informasi jumlah data & Kontrol Pagination */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
-                        <p className="text-xs text-gray-500">
+                    {/* Salinan pagination bawah di atas tabel, agar bisa pindah halaman tanpa scroll ke bawah */}
+                    {totalPages > 1 && (
+                        <div className="flex justify-end">
+                            <BluePagination
+                                current={currentPage}
+                                totalPages={totalPages}
+                                onChange={setCurrentPage}
+                            />
+                        </div>
+                    )}
+
+                    {/* Tabel Data Utama (diberi lapisan spinner saat data sedang dimuat ulang) */}
+                    <div
+                        className="relative"
+                        aria-busy={isLoading}
+                    >
+                        <div className="blue-table-wrap">
+                            <table className="blue-table">
+                                <thead>
+                                    <tr>
+                                        {columns.map(
+                                            (
+                                                col,
+                                                idx
+                                            ) => {
+                                                const isSortable =
+                                                    Boolean(
+                                                        col.sortKey
+                                                    );
+
+                                                const isCurrentSort =
+                                                    sortField ===
+                                                    col.sortKey;
+
+                                                return (
+                                                    <th
+                                                        key={idx}
+                                                        className={
+                                                            col.className
+                                                        }
+                                                    >
+                                                        {isSortable ? (
+                                                            <button
+                                                                type="button"
+
+                                                                onClick={() =>
+                                                                    handleSort(
+                                                                        col.sortKey
+                                                                    )
+                                                                }
+
+                                                                className={cx(
+                                                                    "blue-table__sort",
+                                                                    isCurrentSort &&
+                                                                        "blue-table__sort--active"
+                                                                )}
+                                                            >
+                                                                {
+                                                                    col.header
+                                                                }
+
+                                                                {isCurrentSort ? (
+                                                                    sortOrder ===
+                                                                    "asc" ? (
+                                                                        <ArrowUp
+                                                                            size={
+                                                                                14
+                                                                            }
+                                                                        />
+                                                                    ) : (
+                                                                        <ArrowDown
+                                                                            size={
+                                                                                14
+                                                                            }
+                                                                        />
+                                                                    )
+                                                                ) : (
+                                                                    <ArrowUpDown
+                                                                        size={
+                                                                            14
+                                                                        }
+                                                                        className="opacity-50"
+                                                                    />
+                                                                )}
+                                                            </button>
+                                                        ) : (
+                                                            col.header
+                                                        )}
+                                                    </th>
+                                                );
+                                            }
+                                        )}
+
+                                        <th className="text-right">
+                                            {t(
+                                                "manageEntityTable.actions",
+                                                "ACTIONS"
+                                            )}
+                                        </th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {currentItems.map(
+                                        (item: any) => (
+                                            <tr key={item.id}>
+                                                {columns.map(
+                                                    (
+                                                        col,
+                                                        idx
+                                                    ) => (
+                                                        <td
+                                                            key={
+                                                                idx
+                                                            }
+                                                            className={
+                                                                col.className
+                                                            }
+                                                        >
+                                                            {col.accessor(
+                                                                item
+                                                            )}
+                                                        </td>
+                                                    )
+                                                )}
+
+                                                <td className="text-right">
+                                                    {renderActions
+                                                        ? renderActions(
+                                                              item
+                                                          )
+                                                        : null}
+                                                </td>
+                                            </tr>
+                                        )
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {isLoading && (
+                            <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-surface/60">
+                                <BlueSpinner size="lg" />
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Bottom Bar: Informasi jumlah data & Kontrol Pagination */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p className="text-caption-1 text-ink-medium">
                             {t(
                                 "manageEntityTable.showing",
                                 "Menampilkan"
                             )}{" "}
 
-                            <span className="font-semibold text-slate-700">
+                            <span className="font-semibold text-ink">
                                 {sortedItems.length > 0
                                     ? indexOfFirstItem + 1
                                     : 0}
@@ -378,7 +536,7 @@ export default function ManageEntityTable<
                                 "sampai"
                             )}{" "}
 
-                            <span className="font-semibold text-slate-700">
+                            <span className="font-semibold text-ink">
                                 {Math.min(
                                     indexOfLastItem,
                                     sortedItems.length
@@ -390,7 +548,7 @@ export default function ManageEntityTable<
                                 "dari"
                             )}{" "}
 
-                            <span className="font-semibold text-slate-700">
+                            <span className="font-semibold text-ink">
                                 {sortedItems.length}
                             </span>{" "}
 
@@ -400,216 +558,13 @@ export default function ManageEntityTable<
                             )}
                         </p>
 
-                        <div
-                            className={`flex items-center gap-2 shrink-0 bg-white border border-gray-200 rounded-lg p-1 shadow-2xs transition-opacity ${
-                                totalPages <= 1
-                                    ? "opacity-0 pointer-events-none"
-                                    : "opacity-100"
-                            }`}
-                        >
-                            <button
-                                type="button"
-
-                                onClick={() =>
-                                    setCurrentPage(
-                                        (prev) =>
-                                            Math.max(
-                                                prev - 1,
-                                                1
-                                            )
-                                    )
-                                }
-
-                                disabled={
-                                    currentPage === 1
-                                }
-
-                                className="p-1 rounded text-gray-600 hover:bg-gray-50 disabled:opacity-30 transition-colors"
-
-                                title={t(
-                                    "manageEntityTable.previousPage",
-                                    "Previous Page"
-                                )}
-                            >
-                                <ChevronLeft
-                                    size={16}
-                                />
-                            </button>
-
-                            <span className="text-xs font-medium text-slate-700 px-2">
-                                {t(
-                                    "manageEntityTable.page",
-                                    "Page {{current}} of {{total}}",
-                                    {
-                                        current:
-                                            currentPage,
-                                        total:
-                                            totalPages,
-                                    }
-                                )}
-                            </span>
-
-                            <button
-                                type="button"
-
-                                onClick={() =>
-                                    setCurrentPage(
-                                        (prev) =>
-                                            Math.min(
-                                                prev + 1,
-                                                totalPages
-                                            )
-                                    )
-                                }
-
-                                disabled={
-                                    currentPage ===
-                                    totalPages
-                                }
-
-                                className="p-1 rounded text-gray-600 hover:bg-gray-50 disabled:opacity-30 transition-colors"
-
-                                title={t(
-                                    "manageEntityTable.nextPage",
-                                    "Next Page"
-                                )}
-                            >
-                                <ChevronRight
-                                    size={16}
-                                />
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Tabel Data Utama */}
-                    <div className="overflow-x-auto bg-white rounded-xl border border-gray-100 shadow-sm">
-                        <table className="w-full text-left border-collapse">
-                            <thead>
-                                <tr className="border-b border-gray-100 text-sm text-gray-400 font-medium">
-                                    {columns.map(
-                                        (
-                                            col,
-                                            idx
-                                        ) => {
-                                            const isSortable =
-                                                Boolean(
-                                                    col.sortKey
-                                                );
-
-                                            const isCurrentSort =
-                                                sortField ===
-                                                col.sortKey;
-
-                                            return (
-                                                <th
-                                                    key={idx}
-
-                                                    onClick={() =>
-                                                        handleSort(
-                                                            col.sortKey
-                                                        )
-                                                    }
-
-                                                    className={`py-3 px-4 ${
-                                                        col.className ||
-                                                        ""
-                                                    } ${
-                                                        isSortable
-                                                            ? "cursor-pointer select-none hover:text-slate-600 transition-colors"
-                                                            : ""
-                                                    }`}
-                                                >
-                                                    <div className="inline-flex items-center gap-1.5">
-                                                        <span>
-                                                            {
-                                                                col.header
-                                                            }
-                                                        </span>
-
-                                                        {isSortable && (
-                                                            <span className="text-gray-400">
-                                                                {isCurrentSort ? (
-                                                                    sortOrder ===
-                                                                    "asc" ? (
-                                                                        <ArrowUp
-                                                                            size={
-                                                                                14
-                                                                            }
-                                                                            className="text-emerald-600"
-                                                                        />
-                                                                    ) : (
-                                                                        <ArrowDown
-                                                                            size={
-                                                                                14
-                                                                            }
-                                                                            className="text-emerald-600"
-                                                                        />
-                                                                    )
-                                                                ) : (
-                                                                    <ArrowUpDown
-                                                                        size={
-                                                                            14
-                                                                        }
-                                                                        className="opacity-50 hover:opacity-100"
-                                                                    />
-                                                                )}
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                </th>
-                                            );
-                                        }
-                                    )}
-
-                                    <th className="py-3 px-4 text-right">
-                                        {t(
-                                            "manageEntityTable.actions",
-                                            "ACTIONS"
-                                        )}
-                                    </th>
-                                </tr>
-                            </thead>
-
-                            <tbody className="divide-y divide-gray-50 text-slate-700 text-sm">
-                                {currentItems.map(
-                                    (item: any) => (
-                                        <tr
-                                            key={item.id}
-                                            className="hover:bg-slate-50/50"
-                                        >
-                                            {columns.map(
-                                                (
-                                                    col,
-                                                    idx
-                                                ) => (
-                                                    <td
-                                                        key={
-                                                            idx
-                                                        }
-                                                        className={`py-3 px-4 ${
-                                                            col.className ||
-                                                            ""
-                                                        }`}
-                                                    >
-                                                        {col.accessor(
-                                                            item
-                                                        )}
-                                                    </td>
-                                                )
-                                            )}
-
-                                            <td className="py-3 px-4 text-right">
-                                                {renderActions
-                                                    ? renderActions(
-                                                          item
-                                                      )
-                                                    : null}
-                                            </td>
-                                        </tr>
-                                    )
-                                )}
-                            </tbody>
-                        </table>
+                        {/* Pagination hanya tampil jika jumlah halaman lebih dari 1 */}
+                        <BluePagination
+                            current={currentPage}
+                            totalPages={totalPages}
+                            onChange={setCurrentPage}
+                            className="shrink-0"
+                        />
                     </div>
                 </div>
             )}

@@ -139,7 +139,8 @@ Informasi OTP dan data notification yang relevan disimpan ke MySQL menggunakan P
 
 Database menyimpan informasi seperti:
 
-* OTP records.
+* OTP records: header OTP (`otps`) dan konten terenkripsi berupa kode & pesan (`otp_contents`, relasi 1:1).
+* Catatan reveal OTP (`otp_reveals`) dan log email notifikasi (`otp_notifications`).
 * Device dan public key.
 * Store.
 * User.
@@ -150,7 +151,23 @@ Database menyimpan informasi seperti:
 Backend mencari user aktif yang terhubung dengan store terkait.
 Informasi OTP kemudian dikirimkan kepada user tersebut melalui email menggunakan **Nodemailer**.
 
-## 6. Pengelolaan melalui Web Portal
+Email dikirim **satu per penerima**, dan setiap pengiriman dicatat di tabel `otp_notifications` (nama & email penerima saat itu, status `SENT`/`FAILED`, waktu, dan alasan gagal). Catatan ini dapat dilihat di kartu OTP pada dashboard dan di halaman Riwayat OTP, sehingga penerima email tetap dapat ditelusuri walaupun kode OTP sudah dihapus.
+
+Email yang gagal **sementara** (balasan SMTP `4xx` atau server email tidak dapat dihubungi) dicoba ulang otomatis **satu kali**, 30 detik setelah gagal; jika gagal lagi, selesai. Karena OTP cepat kedaluwarsa, coba ulang dibatalkan jika baru berjalan lebih dari 2 menit setelah gagal. Kegagalan permanen (`5xx`, misalnya alamat tidak dikenal atau login SMTP ditolak) tidak dicoba ulang. Rincian ada di `backend/README.md`.
+
+## 6. Retensi Data OTP
+Data OTP dihapus otomatis dalam dua tahap (diatur di halaman **Pengaturan Sistem**):
+
+| Tahap | Waktu job | Yang dihapus | Default |
+|---|---|---|---|
+| Purge konten | Setiap hari 00:00 WIB | Kode & pesan OTP (`otp_contents`). OTP tetap tampil sebagai **arsip** dan tidak dapat ditampilkan lagi. | 7 hari (1-90) |
+| Hapus histori | Setiap hari 00:30 WIB | Seluruh data OTP (`otps`) beserta catatan reveal dan log email (cascade). | 6 bulan (1-24) |
+
+Retensi histori harus lebih lama dari retensi konten (1 bulan dihitung 28 hari).
+
+> **Zona waktu:** seluruh aplikasi memakai **WIB** (Asia/Jakarta, UTC+7): waktu yang ditampilkan di portal, email notifikasi, dan file Excel; filter tanggal (satu tanggal = 00:00-23:59 WIB); hitungan bulan retensi; dan jadwal job. Database tetap menyimpan waktu sebagai UTC. Pengaturan ada di `backend/src/config/timezone.ts` dan `frontend/src/utils/dateTime.ts`.
+
+## 7. Pengelolaan melalui Web Portal
 Administrator dan user yang memiliki akses dapat menggunakan Frontend Web Portal untuk:
 * Melihat OTP history.
 * Mengelola device.
@@ -392,6 +409,22 @@ Jika Prisma Client perlu dibuat ulang:
 ```bash
 npx prisma generate
 ```
+
+### Upgrade database yang sudah berisi data
+Perubahan struktur OTP (pemisahan `otp_contents`, tabel `otp_notifications`, dan retensi konten/histori) **wajib** dijalankan dengan script migrasi manual, **bukan** `prisma db push`, karena `db push` akan menghapus kolom kode/pesan OTP sebelum datanya dipindahkan.
+
+```bash
+# 1. Backup database terlebih dahulu
+mysqldump -u <user> -p <database> > backup-before-otp-split.sql
+
+# 2. Jalankan migrasi (sekali saja, sebelum deploy kode baru)
+mysql -u <user> -p <database> < prisma/manual-migrations/2026-12-14_split-otp-content.sql
+
+# 3. Generate ulang Prisma Client
+npx prisma generate
+```
+
+Script ini menyalin konten setiap OTP, mengecek tidak ada yang tertinggal, lalu baru menghapus kolom lama. Script menolak berjalan jika database sudah dimigrasi.
 
 ---
 

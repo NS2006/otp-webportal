@@ -1,0 +1,2 @@
+# Local ingest test script (contains a device private key)
+/ingest-curl.mjs

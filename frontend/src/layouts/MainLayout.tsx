@@ -2,6 +2,7 @@ import { Outlet, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import FeedbackModal from '../components/FeedbackModal';
 import Sidebar from '../components/Sidebar';
+import TopBar from '../components/TopBar';
 import { useScrollSpy } from '../hooks/useScrollSpy';
 
 /**
@@ -14,7 +15,7 @@ export type LayoutContextType = {
 /**
  * MainLayout Component
  * 
- * Komponen layout utama aplikasi yang membungkus struktur halaman dengan Sidebar di sisi kiri, area konten utama di kanan, serta menyediakan state global
+ * Komponen layout utama aplikasi yang membungkus struktur halaman dengan TopBar di atas, Sidebar di sisi kiri, area konten utama di kanan, serta menyediakan state global
  */
 export default function MainLayout() {
   const navigate = useNavigate();
@@ -67,28 +68,35 @@ export default function MainLayout() {
    * Menangani logout pengguna, menghapus sesi dari localStorage,
    * serta mengalihkan rute kembali ke halaman login.
    */
-  const handleLogout = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
+  const handleLogout = () => {
     localStorage.removeItem("currentUser");
     navigate('/login', { replace: true });
   };
 
   return (
-    <div className="flex h-screen bg-gray-100">
-      
-      {/* Komponen Sidebar */}
-      <Sidebar 
-        isAdmin={isAdmin}
-        activeSection={activeSection}
-        onScrollToTop={scrollToTop}
-        onScrollToSection={scrollToSection}
-        onLogout={handleLogout}
-      />
+    <div className="flex flex-col h-screen bg-surface-medium">
 
-      {/* Area Konten Utama Halaman */}
-      <main className="flex-1 overflow-auto p-8 relative">
-        <Outlet context={{ showFeedbackModal }} />
-      </main>
+      {/* Komponen Header Aplikasi */}
+      <TopBar user={currentUser} isAdmin={isAdmin} onLogout={handleLogout} />
+
+      <div className="flex flex-1 min-h-0">
+
+        {/* Komponen Sidebar */}
+        <Sidebar
+          isAdmin={isAdmin}
+          activeSection={activeSection}
+          onScrollToTop={scrollToTop}
+          onScrollToSection={scrollToSection}
+        />
+
+        {/* Area Konten Utama Halaman (kontainer scroll yang dipantau useScrollSpy) */}
+        <main className="flex-1 overflow-auto relative">
+          <div className="p-6">
+            <Outlet context={{ showFeedbackModal }} />
+          </div>
+        </main>
+
+      </div>
 
       {/* Komponen Global Feedback Modal */}
       <FeedbackModal

@@ -3,6 +3,7 @@ import { Trash2, Eye } from 'lucide-react';
 import { useOutletContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { StoreService } from '../../services/StoreService';
+import { BlueButton } from '../../components/blue';
 import ManageEntityTable from '../../components/ManageEntityTable';
 import AssignButton from '../../components/AssignButton';
 import ViewResponsibilitiesModal from '../../components/ViewResponsibilitiesModal';
@@ -101,21 +102,22 @@ export default function ManageStores() {
           { name: "phoneNumber", label: t("manageStores.form.phoneNumber", "Phone Number"), type: "tel", placeholder: "e.g. 081234567890" },
         ]}
         columns={[
-          { header: t("manageStores.columns.name", "NAME"), sortKey: "name", accessor: (s: any) => <span className="font-medium text-slate-800">{s.name}</span> },
-          { header: t("manageStores.columns.phoneNumber", "PHONE NUMBER"), accessor: (s: any) => <span className="text-gray-500">{s.phoneNumber}</span> },
+          { header: t("manageStores.columns.name", "NAME"), sortKey: "name", accessor: (s: any) => <span className="text-subtitle-2 text-ink">{s.name}</span> },
+          { header: t("manageStores.columns.phoneNumber", "PHONE NUMBER"), accessor: (s: any) => <span className="text-ink-medium">{s.phoneNumber}</span> },
         ]}
         renderActions={(store: any) => (
           <div className="flex items-center justify-end gap-2">
-            
+
             {/* Tombol Modal Lihat Detail User yang Ditugaskan */}
-            <button
+            <BlueButton
+              prominence="tertiary"
+              size="xs"
+              icon={<Eye size={14} />}
               onClick={() => setSelectedStoreForView(store)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 rounded-lg text-xs font-medium transition-all shadow-sm"
               title={t("manageStores.actions.viewDetail", "View Assigned Users")}
             >
-              <Eye size={14} className="text-blue-500" />
               <span className="hidden xl:inline">{t("manageStores.actions.detail", "Detail")}</span>
-            </button>
+            </BlueButton>
 
             {/* Tombol Assign User */}
             <AssignButton
@@ -126,14 +128,16 @@ export default function ManageStores() {
             />
 
             {/* Tombol Hapus Store */}
-            <button
+            <BlueButton
+              prominence="tertiary"
+              color="danger"
+              size="xs"
+              icon={<Trash2 size={14} />}
               onClick={() => setStoreToDelete(store)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-red-50 text-red-600 border border-slate-200 hover:border-red-200 rounded-lg text-xs font-medium transition-all shadow-sm"
               title={t("manageStores.actions.delete", "Delete Store")}
             >
-              <Trash2 size={14} />
               <span className="hidden xl:inline">{t("manageStores.actions.deleteLabel", "Hapus")}</span>
-            </button>
+            </BlueButton>
             
           </div>
         )}

@@ -11,7 +11,7 @@ import * as OTPController from './controllers/OTPController.js';
 import * as SettingsController from './controllers/SettingsController.js';
 import * as IngestController from './controllers/IngestController.js';
 
-import { startOtpCleanupJob } from './jobs/OtpCleanup.js'; 
+import { startOtpCleanupJobs } from './jobs/OtpCleanup.js'; 
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -48,9 +48,11 @@ app.put('/api/store/:id/responsibilities', ResponsibilityController.updateStoreR
 
 // OTP
 app.get('/api/user/:id/otps/paginated', OTPController.getPaginatedOTPs);
+app.get('/api/user/:id/otps/export', OTPController.exportUserOTPs);
 app.post('/api/otp/insert-new-otp', OTPController.insertNewOTP);
 app.patch('/api/otp/:id/reveal', OTPController.revealOTP);
 app.get('/api/otp/get-otp-histories', OTPController.getOTPHistories)
+app.get('/api/otp/otp-histories/export', OTPController.exportOTPHistories);
 
 // Excel
 app.post('/api/excel/sync', ExcelController.importExcel);
@@ -65,8 +67,8 @@ app.get('/dangerously-skip-login/ingest', (req, res) => {
   res.json({ status: 'success', message: 'Ingest Server is running!' });
 });
 
-// Jobs
-startOtpCleanupJob();
+// Jobs (purge konten OTP 00:00, hapus histori OTP 00:30)
+startOtpCleanupJobs();
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'success', message: 'OTP Portal API & Ingest Server is running!' });

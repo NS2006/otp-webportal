@@ -52,7 +52,9 @@
       "successTitle": "Success!",
       "revealSuccess": "OTP has been successfully revealed.",
       "errorTitle": "Error!",
-      "revealError": "Failed to reveal OTP."
+      "revealError": "Failed to reveal OTP.",
+      "contentExpiredTitle": "Content expired",
+      "contentExpired": "The code and message of this OTP were already deleted under the retention policy."
     },
     "filterFields": {
       "receivedVia": "Channel / Via",
@@ -62,12 +64,118 @@
     },
     "card": {
       "from": "From",
-      "via": "Via"
+      "via": "Via",
+      "archived": "Archived",
+      "noEmailRecord": "No email record",
+      "emailedTo": "Emailed to",
+      "moreRecipients": "+{{count}} more",
+      "contentExpiredTitle": "Content expired",
+      "contentExpiredOn": "The OTP code and message were deleted on {{date}} under the retention policy. Only the receipt details are kept.",
+      "contentExpired": "The OTP code and message were deleted under the retention policy. Only the receipt details are kept.",
+      "revealedBy": "Revealed by {{name}} on {{date}}",
+      "neverRevealed": "Never revealed"
     },
     "filterOptions": {
       "code": "Numeric Code",
       "link": "Link"
+    },
+    "contentStatus": {
+      "label": "Content status",
+      "hint": "Archived OTPs are kept for history, but their code and message have been deleted.",
+      "active": "Active",
+      "archived": "Archived",
+      "all": "All"
     }
+  },
+  "otpExport": {
+    "button": "Export Excel",
+    "buttonTooltip": "Download every OTP matching the current filters as an Excel file",
+    "exporting": "Exporting...",
+    "fileName": "OTP-Logs",
+    "sheets": {
+      "otps": "OTP Logs",
+      "emails": "Email Notifications",
+      "history": "OTP History"
+    },
+    "subtitle": {
+      "exportedBy": "Exported by {{name}}",
+      "count": "{{count}} OTPs",
+      "truncated": "first {{count}} of {{total}} OTPs (narrow the filters to export the rest)",
+      "contentStatus": "Content: {{value}}",
+      "search": "Search: \"{{value}}\"",
+      "channel": "Channel: {{value}}",
+      "type": "Type: {{value}}",
+      "dateRange": "Received: {{from}} to {{to}}",
+      "emails": "{{total}} emails, {{sent}} sent, {{failed}} failed",
+      "emailsHint": "Click an OTP No. to jump to that OTP in \"{{sheet}}\"",
+      "noContent": "OTP codes and messages not included",
+      "revealRange": "Revealed: {{from}} to {{to}}",
+      "sortBy": "Sorted by: {{column}} ({{order}})"
+    },
+    "groups": {
+      "receipt": "Receipt",
+      "content": "Content",
+      "reveal": "Reveal",
+      "codeMessage": "Code & Message",
+      "email": "Email Notifications",
+      "otp": "OTP",
+      "recipient": "Email Recipient"
+    },
+    "columns": {
+      "no": "No.",
+      "receivedAt": "Received At",
+      "store": "Store",
+      "receivingNumber": "Receiving Number",
+      "sender": "Sender",
+      "channel": "Channel",
+      "type": "OTP Type",
+      "contentStatus": "Content Status",
+      "contentDeletedAt": "Content Deleted At",
+      "revealStatus": "Reveal Status",
+      "revealedBy": "Revealed By",
+      "revealedByEmail": "Revealed By (Email)",
+      "revealedAt": "Revealed At",
+      "code": "OTP Code / Link",
+      "message": "Original Message",
+      "emailsSent": "Emails Sent",
+      "emailsFailed": "Emails Failed",
+      "sentTo": "Emailed To",
+      "failedTo": "Email Failed To",
+      "otpNo": "OTP No.",
+      "recipientName": "Recipient Name",
+      "recipientEmail": "Recipient Email",
+      "emailStatus": "Email Status",
+      "sentAt": "Sent At",
+      "failureReason": "Failure Reason"
+    },
+    "values": {
+      "active": "Active",
+      "archived": "Archived",
+      "all": "All",
+      "revealed": "Revealed",
+      "hidden": "Hidden",
+      "codeHidden": "[Hidden - not revealed]",
+      "contentDeleted": "[Deleted - retention period]",
+      "numericCode": "Numeric Code",
+      "link": "Link",
+      "sent": "Sent",
+      "failed": "Failed",
+      "latestFirst": "Latest first",
+      "oldestFirst": "Oldest first",
+      "aToZ": "A-Z",
+      "zToA": "Z-A"
+    },
+    "feedback": {
+      "successTitle": "Export complete",
+      "success": "{{count}} OTPs were exported to Excel.",
+      "truncated": "The first {{count}} of {{total}} OTPs were exported. Narrow the filters to export the rest.",
+      "emptyTitle": "Nothing to export",
+      "empty": "No OTP matches the current filters.",
+      "errorTitle": "Export failed",
+      "error": "The Excel file could not be created. Please try again."
+    },
+    "historyButtonTooltip": "Download the full OTP history matching the current filters as an Excel file (without OTP codes or messages)",
+    "historyFileName": "OTP-History"
   },
   "manageUsers": {
     "entityTitle": "User",
@@ -84,10 +192,10 @@
       "phoneNumber": "Phone Number"
     },
     "columns": {
-      "name": "NAME",
-      "email": "EMAIL",
-      "role": "ROLE",
-      "status": "STATUS"
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status"
     },
     "actions": {
       "viewDetail": "View Assigned Stores",
@@ -134,7 +242,8 @@
     "cancel": "Cancel",
     "save": "Save",
     "refresh": "Refresh",
-    "loading": "Loading dashboard data..."
+    "loading": "Loading dashboard data...",
+    "close": "Close"
   },
   "assignButton": {
     "assignStores": "Assign Stores",
@@ -169,8 +278,8 @@
       "phoneNumber": "Phone Number"
     },
     "columns": {
-      "name": "NAME",
-      "phoneNumber": "PHONE NUMBER"
+      "name": "Name",
+      "phoneNumber": "Phone Number"
     },
     "actions": {
       "viewDetail": "View Assigned Users",
@@ -197,7 +306,7 @@
       "deviceId": "Device ID"
     },
     "columns": {
-      "deviceId": "DEVICE ID"
+      "deviceId": "Device ID"
     },
     "actions": {
       "delete": "Delete Device",
@@ -231,7 +340,7 @@
     "previousPage": "Previous Page",
     "nextPage": "Next Page",
     "page": "Page {{current}} of {{total}}",
-    "actions": "ACTIONS",
+    "actions": "Actions",
     "feedback": {
       "successTitle": "Success!",
       "addSuccess": "{{entity}} was added successfully.",
@@ -266,6 +375,7 @@
     "removeFile": "Remove",
     "processing": "Processing Database...",
     "uploadButton": "Upload & Sync Database",
+    "downloadTemplate": "Download Template",
     "feedback": {
       "successTitle": "Synchronization Successful!",
       "successMessage": "Database successfully updated according to the uploaded Excel file.",
@@ -278,10 +388,19 @@
     "subtitle": "Configure global parameters and automated jobs for the application.",
     "sectionTitle": "Auto-Cleanup & Retention",
     "warningTitle": "Automated Deletion Warning",
-    "warningText": "The system will run an automated cleanup every midnight to permanently delete OTP logs that exceed the time limit below.",
-    "labelRetention": "OTP Retention Period (Days)",
+    "warningText": "Every midnight the system removes OTP codes and messages older than the content retention, then deletes whole OTP records older than the history retention. Deleted data cannot be restored.",
+    "labelContentRetention": "OTP Content Retention",
+    "labelHistoryRetention": "OTP History Retention",
     "daysUnit": "Days",
-    "recommendation": "Recommended: 7 - 14 Days to maintain database performance.",
+    "monthsUnit": "Months",
+    "contentRetentionHelp": "How long the OTP code and original message are kept. After this, the OTP stays in the list as archived and can no longer be revealed.",
+    "contentRecommendation": "Recommended: 7 - 14 days.",
+    "historyRetentionHelp": "How long the OTP receipt details (store, sender, channel, time), reveal records and email logs are kept. Must be longer than the content retention.",
+    "errors": {
+      "contentRange": "Enter a whole number from {{min}} to {{max}} days.",
+      "historyRange": "Enter a whole number from {{min}} to {{max}} months.",
+      "historyTooShort": "History retention must be longer than content retention (1 month counts as {{days}} days)."
+    },
     "saving": "Saving...",
     "saveButton": "Save Settings",
     "feedback": {
@@ -308,11 +427,13 @@
       "store": "Store",
       "sender": "Sender",
       "revealStatus": "Reveal Status",
-      "revealedBy": "Revealed By"
+      "emailed": "Emailed To"
     },
     "status": {
       "revealed": "Revealed",
-      "hidden": "Hidden"
+      "hidden": "Hidden",
+      "contentPurged": "Content purged {{date}}",
+      "contentPurgedHint": "The OTP code and message were deleted under the retention policy."
     },
     "pagination": {
       "showingPage": "Showing page",
@@ -324,6 +445,29 @@
       "receivedEndDate": "Received End Date",
       "revealStartDate": "Revealed Start Date",
       "revealEndDate": "Revealed End Date"
+    }
+  },
+  "otpDetail": {
+    "title": "OTP Details",
+    "openHint": "View OTP details",
+    "receivedOn": "Received on {{phone}}",
+    "receivedDate": "Received Date",
+    "channel": "Channel",
+    "sender": "Sender",
+    "type": "Type",
+    "revealStatus": "Reveal Status",
+    "revealed": "Revealed",
+    "hidden": "Hidden"
+  },
+  "otpNotifications": {
+    "title": "Email Notifications",
+    "emptyTitle": "No email record",
+    "emptyDescription": "No email was sent for this OTP: no active user was assigned to the store, or the OTP was received before email logging started.",
+    "sentCount": "{{count}} sent",
+    "failedCount": "{{count}} failed",
+    "status": {
+      "sent": "Sent",
+      "failed": "Failed"
     }
   }
 }

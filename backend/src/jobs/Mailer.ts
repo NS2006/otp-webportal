@@ -18,10 +18,10 @@ const transporter = nodemailer.createTransport({
 });
 
 /**
- * Digunakan untuk mengirim email notifikasi OTP.
+ * Parameter pengiriman email notifikasi OTP.
  */
-export async function sendOtpEmail(params: {
-  toEmail?: string; 
+export interface SendOtpEmailParams {
+  toEmail: string;
   otp: string;
   otpType: 'code' | 'link';
   otpFrom: string;
@@ -30,7 +30,17 @@ export async function sendOtpEmail(params: {
   receiverPhone: string;
   messageBody: string;
   timestamp: string;
-}): Promise<void> {
+}
+
+/** Signature pengirim email OTP (dapat diganti saat testing agar tidak mengirim email sungguhan). */
+export type SendOtpEmailFn = (params: SendOtpEmailParams) => Promise<string | undefined>;
+
+/**
+ * Digunakan untuk mengirim email notifikasi OTP ke satu alamat penerima.
+ *
+ * @returns Message-ID dari SMTP server (untuk penelusuran di log mail server).
+ */
+export const sendOtpEmail: SendOtpEmailFn = async (params) => {
   const { toEmail, otp, otpType, otpFrom, senderPhone, senderName, receiverPhone, messageBody, timestamp } = params;
 
   // Menyingkat label untuk subjek email (WA atau SMS)
@@ -60,10 +70,12 @@ export async function sendOtpEmail(params: {
   `;
 
   // Mengirimkan email menggunakan transporter Nodemailer
-  await transporter.sendMail({
+  const info = await transporter.sendMail({
     from: `"${process.env.MAIL_FROM_NAME || 'OTP Receiver'}" <${process.env.MAIL_FROM_ADDRESS || process.env.MAIL_USERNAME}>`,
     to: toEmail,
     subject,
     html,
   });
-}
+
+  return info.messageId;
+};

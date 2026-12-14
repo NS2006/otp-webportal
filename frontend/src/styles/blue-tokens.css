@@ -1,0 +1,152 @@
+/**
+ * BLUE3 (Blibli Unifying Elements) design tokens.
+ *
+ * Values are taken from the live BLUE3 foundation docs:
+ * - Colors:     https://blue.blibli.com/blue3/foundation/design/colors/color-palettes
+ * - Typography: https://blue.blibli.com/blue3/foundation/design/typography
+ * Component sizes (button, text field, table, modal, badge, pagination) were measured
+ * from the rendered BLUE3 components on https://blue.blibli.com/blue3/components.
+ *
+ * Primitive tones (--blu-<color>-<tone>) should only be referenced by the semantic
+ * aliases below. Components and pages use the aliases (or the Tailwind theme names
+ * mapped from them in index.css), never raw hex values.
+ */
+:root {
+  /* ===== Primitive: brand gray ===== */
+  --blu-gray-10: #19222a;
+  --blu-gray-20: #28323b;
+  --blu-gray-30: #3b444c;
+  --blu-gray-60: #797f85;
+  --blu-gray-70: #92979c;
+  --blu-gray-80: #acb0b4;
+  --blu-gray-85: #c8cbcd;
+  --blu-gray-90: #e1e3e4;
+  --blu-gray-95: #f1f2f2;
+  --blu-gray-99: #f9f9fa;
+  --blu-gray-100: #ffffff;
+
+  /* ===== Primitive: Blibli blue ===== */
+  --blu-blue-20: #0050bd;
+  --blu-blue-30: #005ed4;
+  --blu-blue-40: #006dea;
+  --blu-blue-50: #0072ff;
+  --blu-blue-60: #1d8fff;
+  --blu-blue-90: #b9deff;
+  --blu-blue-95: #e1f1ff;
+  --blu-blue-99: #f3f9ff;
+
+  /* ===== Primitive: vibrant red ===== */
+  --blu-red-30: #bb2e2e;
+  --blu-red-40: #d33534;
+  --blu-red-50: #e93c3c;
+  --blu-red-60: #ff4646;
+  --blu-red-90: #fecccb;
+  --blu-red-95: #ffe6e6;
+  --blu-red-99: #fff5f5;
+
+  /* ===== Primitive: fresh green ===== */
+  --blu-green-40: #1c832a;
+  --blu-green-50: #1f912e;
+  --blu-green-60: #22a334;
+  --blu-green-90: #b2efb9;
+  --blu-green-95: #d6f7da;
+  --blu-green-99: #effcf0;
+
+  /* ===== Primitive: bright yellow ===== */
+  --blu-yellow-40: #a76005;
+  --blu-yellow-70: #e39304;
+  --blu-yellow-85: #ffcd00;
+  --blu-yellow-90: #fedd6c;
+  --blu-yellow-95: #feedb1;
+  --blu-yellow-99: #fff8e0;
+
+  /* ===== Primitive: accents (orange, breeze tosca, light blue) ===== */
+  --blu-orange-40: #c54a00;
+  --blu-orange-70: #ff7f00;
+  --blu-orange-95: #ffe6ce;
+  --blu-tosca-40: #00807c;
+  --blu-tosca-60: #00aba6;
+  --blu-tosca-95: #d2f6f5;
+  --blu-light-blue-40: #07789d;
+  --blu-light-blue-60: #0896c4;
+  --blu-light-blue-95: #cdf3ff;
+
+  /* ===== Alias: neutral background ===== */
+  --blu-bg-default: var(--blu-gray-100);
+  --blu-bg-low: var(--blu-gray-99);
+  --blu-bg-medium: var(--blu-gray-95);
+  --blu-bg-high: var(--blu-gray-20);
+  --blu-bg-disabled: var(--blu-gray-90);
+  --blu-overlay: rgb(25 34 42 / 0.6);
+
+  /* ===== Alias: neutral text (gray-10 with opacity, per BLUE legibility guidance) ===== */
+  --blu-text-high: var(--blu-gray-10);
+  --blu-text-medium: rgb(25 34 42 / 0.7);
+  --blu-text-low: rgb(25 34 42 / 0.4);
+  --blu-text-disabled: rgb(25 34 42 / 0.3);
+  --blu-text-inverted: var(--blu-gray-100);
+  --blu-text-inverted-medium: rgb(255 255 255 / 0.7);
+
+  /* ===== Alias: neutral icon & border ===== */
+  --blu-icon-default: var(--blu-gray-60);
+  --blu-border-default: var(--blu-gray-85);
+  --blu-border-medium: var(--blu-gray-90);
+  --blu-border-low: var(--blu-gray-95);
+  --blu-border-high: var(--blu-gray-10);
+
+  /* ===== Alias: brand (interactive) ===== */
+  --blu-brand: var(--blu-blue-50);
+  --blu-brand-hover: var(--blu-blue-40);
+  --blu-brand-pressed: var(--blu-blue-30);
+  --blu-link: var(--blu-blue-40);
+  --blu-focus-ring: var(--blu-blue-60);
+
+  /* ===== Alias: semantic — info (blue) ===== */
+  --blu-info-text: var(--blu-blue-40);
+  --blu-info-bg-high: var(--blu-blue-50);
+  --blu-info-bg-medium: var(--blu-blue-60);
+  --blu-info-bg-low: var(--blu-blue-95);
+  --blu-info-bg-default: var(--blu-blue-99);
+  --blu-info-border: var(--blu-blue-60);
+  --blu-info-border-low: var(--blu-blue-90);
+
+  /* ===== Alias: semantic — danger (red) ===== */
+  --blu-danger-text: var(--blu-red-40);
+  --blu-danger-bg-high: var(--blu-red-50);
+  --blu-danger-bg-medium: var(--blu-red-60);
+  --blu-danger-bg-low: var(--blu-red-95);
+  --blu-danger-bg-default: var(--blu-red-99);
+  --blu-danger-border: var(--blu-red-60);
+  --blu-danger-border-low: var(--blu-red-90);
+
+  /* ===== Alias: semantic — success (green) ===== */
+  --blu-success-text: var(--blu-green-40);
+  --blu-success-bg-high: var(--blu-green-50);
+  --blu-success-bg-medium: var(--blu-green-60);
+  --blu-success-bg-low: var(--blu-green-95);
+  --blu-success-bg-default: var(--blu-green-99);
+  --blu-success-border: var(--blu-green-60);
+  --blu-success-border-low: var(--blu-green-90);
+
+  /* ===== Alias: semantic — alert (yellow) ===== */
+  --blu-alert-text: var(--blu-yellow-40);
+  --blu-alert-bg-high: var(--blu-yellow-85);
+  --blu-alert-bg-medium: var(--blu-yellow-70);
+  --blu-alert-bg-low: var(--blu-yellow-95);
+  --blu-alert-bg-default: var(--blu-yellow-99);
+  --blu-alert-border: var(--blu-yellow-70);
+  --blu-alert-border-low: var(--blu-yellow-90);
+
+  /* ===== Shape & elevation ===== */
+  --blu-radius-xs: 4px; /* badge, checkbox */
+  --blu-radius-sm: 8px; /* text field, table, banner, tooltip */
+  --blu-radius-lg: 16px; /* card, modal */
+  --blu-radius-pill: 64px; /* button, pagination, chip */
+  --blu-shadow-1: 0 1px 6px rgb(0 0 0 / 0.1);
+  --blu-shadow-2: 0 4px 16px rgb(0 0 0 / 0.12);
+
+  /* ===== Typography (base 14px; only Medium 500 and DemiBold 600 are used) ===== */
+  --blu-font-family: Blibli, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --blu-font-weight-medium: 500;
+  --blu-font-weight-demibold: 600;
+}

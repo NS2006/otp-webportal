@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import { User as UserIcon, Mail, Phone, Loader2 } from "lucide-react";
+import { User as UserIcon, Mail, Phone } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import StoreListSection from "../../components/StoreListSection"; 
-import OtpListSection from "../../components/OTPListSection"; 
+import StoreListSection from "../../components/StoreListSection";
+import OtpListSection from "../../components/OTPListSection";
+import { BlueAvatar, BlueCard, BlueSpinner } from "../../components/blue";
 
 /**
  * DashboardUser Page
- * 
+ *
  * Halaman utama bagi user dashboard,
  * yang menampilkan informasi personal, daftar OTP masuk dan assigned stores
  */
@@ -23,82 +24,86 @@ export default function DashboardUser() {
    */
   useEffect(() => {
     const storedUser = localStorage.getItem("currentUser");
-    
+
     if (storedUser) {
       setUser(JSON.parse(storedUser));
     }
-    
+
     setIsLoading(false);
   }, []);
 
   // Tampilan loading UI
   if (isLoading || !user) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-100 text-gray-400 gap-3">
-        <Loader2 className="animate-spin text-emerald-500" size={32} />
-        <span className="text-sm font-medium">{t("common.loading", "Memuat data dashboard...")}</span>
+      <div className="flex flex-col items-center justify-center min-h-100 gap-3">
+        <BlueSpinner size="lg" />
+        <span className="text-body-2 text-ink-medium">{t("common.loading", "Memuat data dashboard...")}</span>
       </div>
     );
   }
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto p-6">
-      
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-white p-6 rounded-2xl shadow-sm border border-gray-100 gap-4">
-        <div className="flex items-center gap-4">
-          
-          {/* Avatar Inisial Nama Pengguna */}
-          <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-2xl shadow-inner shrink-0">
-            {user.name ? user.name.charAt(0).toUpperCase() : "G"}
-          </div>
 
-          <div>
-            <h1 className="text-2xl font-bold text-slate-800">
+      {/* Header Banner */}
+      <BlueCard>
+        <div className="flex items-center gap-4">
+
+          {/* Avatar Inisial Nama Pengguna */}
+          <BlueAvatar size="lg" name={user.name ? user.name.charAt(0).toUpperCase() : "G"} />
+
+          <div className="min-w-0">
+            <h1 className="text-headline-3 text-ink">
               {t("dashboard.welcome", { name: user.name || "Guest" })}
             </h1>
-            <p className="text-sm text-gray-500">
+            <p className="text-body-2 text-ink-medium mt-1">
               {t("dashboard.subtitle")}
             </p>
           </div>
         </div>
-      </div>
+      </BlueCard>
 
       {/* Informasi Profil User */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        
+
         {/* Informasi Nama Lengkap */}
-        <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <UserIcon size={20} />
+        <BlueCard compact>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-info-low text-info flex items-center justify-center shrink-0">
+              <UserIcon size={20} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-caption-1 text-ink-medium">{t("dashboard.fullName", "Full Name")}</p>
+              <p className="text-subtitle-2 text-ink truncate">{user.name}</p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-gray-400 uppercase">{t("dashboard.fullName", "Full Name")}</p>
-            <p className="text-sm font-semibold text-slate-700 truncate">{user.name}</p>
-          </div>
-        </div>
-        
+        </BlueCard>
+
         {/* Informasi Email */}
-        <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <Mail size={20} />
+        <BlueCard compact>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-info-low text-info flex items-center justify-center shrink-0">
+              <Mail size={20} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-caption-1 text-ink-medium">{t("dashboard.emailAddress", "Email Address")}</p>
+              <p className="text-subtitle-2 text-ink truncate">{user.email || "-"}</p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-gray-400 uppercase">{t("dashboard.emailAddress", "Email Address")}</p>
-            <p className="text-sm font-semibold text-slate-700 truncate">{user.email || "-"}</p>
-          </div>
-        </div>
+        </BlueCard>
 
         {/* Informasi Nomor Telepon */}
-        <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <Phone size={20} />
+        <BlueCard compact>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-info-low text-info flex items-center justify-center shrink-0">
+              <Phone size={20} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-caption-1 text-ink-medium">{t("dashboard.phoneNumber", "Phone Number")}</p>
+              <p className="text-subtitle-2 text-ink truncate">{user.phoneNumber || "-"}</p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-gray-400 uppercase">{t("dashboard.phoneNumber", "Phone Number")}</p>
-            <p className="text-sm font-semibold text-slate-700 truncate">{user.phoneNumber || "-"}</p>
-          </div>
-        </div>
+        </BlueCard>
 
       </div>
 

@@ -1,10 +1,20 @@
 import type { Request, Response } from 'express';
 import { prisma } from '../config/prisma.js'; 
+import { RETENTION_LIMITS, validateRetentionSettings } from '../jobs/OtpCleanup.js';
+
+/**
+ * Mengubah input angka dari body request (number atau string angka) menjadi number.
+ * Nilai lain dikembalikan apa adanya agar ditolak oleh validasi.
+ */
+const toNumberInput = (value: unknown): unknown => {
+  if (typeof value === 'string' && value.trim() !== '') return Number(value);
+  return value;
+};
 
 /**
  * getSettings 
  * 
- * Mengambil konfigurasi pengaturan sistem global aplikasi (seperti masa retensi OTP)
+ * Mengambil konfigurasi pengaturan sistem global aplikasi (masa retensi konten & histori OTP)
  * berdasarkan pengenal unik default ('default').
  */
 export const getSettings = async (req: Request, res: Response) => {
@@ -13,8 +23,12 @@ export const getSettings = async (req: Request, res: Response) => {
       where: { id: 'default' }
     });
 
-    // Jika belum ada di database, kirimkan nilai fallback default 7 hari
-    return res.status(200).json(setting || { otpRetentionDays: 7 });
+    // Jika belum ada di database, kirimkan nilai fallback default
+    return res.status(200).json(setting || {
+      id: 'default',
+      otpContentRetentionDays: RETENTION_LIMITS.contentDays.default,
+      otpHistoryRetentionMonths: RETENTION_LIMITS.historyMonths.default,
+    });
   } catch (error) {
     console.error("Error fetching settings:", error);
     return res.status(500).json({ message: "Failed to fetch settings" });
@@ -24,23 +38,31 @@ export const getSettings = async (req: Request, res: Response) => {
 /**
  * updateSettings
  * 
- * Update atau membuat konfigurasi parameter pengaturan sistem global 
- * (seperti masa retensi OTP).
+ * Update atau membuat konfigurasi parameter pengaturan sistem global:
+ * - otpContentRetentionDays   : lama kode & pesan OTP disimpan (hari)
+ * - otpHistoryRetentionMonths : lama histori OTP disimpan (bulan), harus lebih lama dari konten
  */
 export const updateSettings = async (req: Request, res: Response) => {
   try {
-    const { otpRetentionDays } = req.body;
+    const contentDays = toNumberInput(req.body?.otpContentRetentionDays);
+    const historyMonths = toNumberInput(req.body?.otpHistoryRetentionMonths);
 
-    // Validasi input masa retensi agar bernilai valid dan berupa angka
-    if (!otpRetentionDays || isNaN(Number(otpRetentionDays))) {
-      return res.status(400).json({ message: "Invalid retention days" });
+    // Validasi kedua nilai retensi dan aturan "histori lebih lama dari konten"
+    const validationError = validateRetentionSettings(contentDays, historyMonths);
+    if (validationError) {
+      return res.status(400).json({ message: validationError });
     }
+
+    const data = {
+      otpContentRetentionDays: contentDays as number,
+      otpHistoryRetentionMonths: historyMonths as number,
+    };
 
     // Upsert: Memperbarui data jika ID 'default' sudah ada, atau membuat baru jika belum ada
     const updatedSetting = await prisma.systemSetting.upsert({
       where: { id: 'default' },
-      update: { otpRetentionDays: Number(otpRetentionDays) },
-      create: { id: 'default', otpRetentionDays: Number(otpRetentionDays) }
+      update: data,
+      create: { id: 'default', ...data }
     });
 
     return res.status(200).json(updatedSetting);

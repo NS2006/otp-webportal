@@ -1,9 +1,24 @@
 import { useState, useEffect } from "react";
-import { KeyRound, Search, ChevronLeft, ChevronRight, Clock, Loader2, RefreshCw, Filter, ArrowDown, ArrowUp } from "lucide-react";
+import { KeyRound, Search, Clock, RefreshCw, Filter, ArrowDown, ArrowUp, FileSpreadsheet } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useOutletContext } from "react-router-dom";
+import type { LayoutContextType } from "../layouts/MainLayout";
 import { OTPService } from "../services/OTPService";
 import FilterModal from "./FilterModal";
 import OTPCard from "./OTPCard";
+import OTPContentStatusFilter, { type ContentStatus } from "./OTPContentStatusFilter";
+import {
+  BlueBadge,
+  BlueButton,
+  BlueCard,
+  BlueChip,
+  BlueEmptyState,
+  BlueIconButton,
+  BluePagination,
+  BlueSpinner,
+  BlueTextField,
+  cx,
+} from "./blue";
 
 /**
  * OtpListSection Component
@@ -61,8 +76,13 @@ export default function OtpListSection({ userId }: { userId: number }) {
   // State untuk Kontrol Modal Filter, Pengurutan (Sorting), & Refresh Manual
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [filters, setFilters] = useState<Record<string, string>>({});
+  const [contentStatus, setContentStatus] = useState<ContentStatus>("active");
   const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [isExporting, setIsExporting] = useState(false);
+
+  // Modal feedback global dari layout (hasil ekspor Excel)
+  const { showFeedbackModal } = useOutletContext<LayoutContextType>();
 
   // Menerapkan penundaan (debouncing) 500ms pada input pencarian
   useEffect(() => {
@@ -80,7 +100,9 @@ export default function OtpListSection({ userId }: { userId: number }) {
     const fetchOTPs = async () => {
       setIsLoading(true);
       try {
-        const response = await OTPService.getPaginatedOTPs(userId, currentPage, 5, debouncedSearch, filters, sortOrder);
+        // "all" berarti tanpa filter status konten
+        const requestFilters = contentStatus === "all" ? filters : { ...filters, contentStatus };
+        const response = await OTPService.getPaginatedOTPs(userId, currentPage, 5, debouncedSearch, requestFilters, sortOrder);
         setOtps(response.data);
         setTotalPages(response.totalPages);
         setTotalItems(response.totalItems);
@@ -92,7 +114,7 @@ export default function OtpListSection({ userId }: { userId: number }) {
     };
 
     fetchOTPs();
-  }, [userId, currentPage, debouncedSearch, filters, sortOrder, refreshTrigger]);
+  }, [userId, currentPage, debouncedSearch, filters, contentStatus, sortOrder, refreshTrigger]);
 
   /**
    * Menerapkan filter baru
@@ -101,6 +123,65 @@ export default function OtpListSection({ userId }: { userId: number }) {
     setFilters(newFilters);
     setCurrentPage(1); // Reset ke halaman 1 saat filter diterapkan
   };
+
+  /**
+   * Mengekspor semua OTP yang cocok dengan pencarian, status konten, filter, dan urutan yang sedang
+   * aktif ke file Excel. Kode & pesan hanya ikut untuk OTP yang sudah direveal.
+   */
+  const handleExportExcel = async () => {
+    setIsExporting(true);
+    try {
+      const requestFilters = contentStatus === "all" ? filters : { ...filters, contentStatus };
+      const result = await OTPService.exportOTPs(userId, debouncedSearch, requestFilters, sortOrder);
+
+      if (result.exportedItems === 0) {
+        showFeedbackModal(
+          "error",
+          t("otpExport.feedback.emptyTitle", "Nothing to export"),
+          t("otpExport.feedback.empty", "No OTP matches the current filters.")
+        );
+        return;
+      }
+
+      const storedUser = localStorage.getItem("currentUser");
+      const currentUser = storedUser ? JSON.parse(storedUser) : null;
+
+      const { downloadOtpLogsExcel } = await import("../services/OtpExcelExport");
+      await downloadOtpLogsExcel(result, {
+        search: debouncedSearch,
+        contentStatus,
+        filters,
+        sortOrder,
+        exportedBy: currentUser ? { name: currentUser.name, email: currentUser.email } : null,
+      }, t);
+
+      showFeedbackModal(
+        "success",
+        t("otpExport.feedback.successTitle", "Export complete"),
+        result.truncated
+          ? t("otpExport.feedback.truncated", { count: result.exportedItems, total: result.totalItems })
+          : t("otpExport.feedback.success", { count: result.exportedItems })
+      );
+    } catch (error) {
+      console.error("Gagal mengekspor OTP:", error);
+      showFeedbackModal(
+        "error",
+        t("otpExport.feedback.errorTitle", "Export failed"),
+        t("otpExport.feedback.error", "The Excel file could not be created. Please try again.")
+      );
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  /**
+   * Mengganti status konten yang ditampilkan (aktif / diarsipkan / semua)
+   */
+  const handleContentStatusChange = (status: ContentStatus) => {
+    setContentStatus(status);
+    setCurrentPage(1);
+  };
+
 
   /**
    * Mengganti urutan pengurutan timestamp
@@ -114,107 +195,136 @@ export default function OtpListSection({ userId }: { userId: number }) {
   const isFilterActive = Object.values(filters).some((val) => val !== "");
 
   return (
-    <div id="otps-section" className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
-      
-      {/* Top Header Section: Judul, Total Counter, & Kontrol Tombol Aksi */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 pb-4">
-
-        {/* Judul & Total Counter OTP */}
-        <div className="flex items-center gap-2">
-          <KeyRound size={20} className="text-emerald-500" />
-          <h2 className="text-lg font-bold text-slate-800">{t("otps.title")}</h2>
-          <span className="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-1 rounded-full ml-2">
+    <BlueCard
+      id="otps-section"
+      // Header Kartu: Judul & Total Counter OTP
+      title={
+        <span className="flex items-center gap-2">
+          <KeyRound size={20} className="text-info shrink-0" />
+          <span>{t("otps.title")}</span>
+          <BlueBadge color="blue">
             {totalItems} {t("otps.total")}
-          </span>
-        </div>
-
-        {/* Kontrol Toolbar: Refresh, Sort, Filter, Search, & Pagination */}
-        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-
-          {/* Tombol Refresh Manual */}
-          <button
+          </BlueBadge>
+        </span>
+      }
+      // Sisi kanan header: salinan pagination (sama dengan footer, agar bisa pindah halaman tanpa scroll ke bawah),
+      // tombol refresh, dan tombol Ekspor Excel
+      actions={
+        <>
+          {totalPages > 1 && (
+            <div inert={isLoading} className={cx("transition-opacity", isLoading && "opacity-50")}>
+              <BluePagination current={currentPage} totalPages={totalPages} onChange={setCurrentPage} />
+            </div>
+          )}
+          <BlueIconButton
+            icon={<RefreshCw size={18} className={isLoading ? "animate-spin" : undefined} />}
+            aria-label={t("otps.refreshTitle")}
+            title={t("otps.refreshTitle")}
             onClick={() => setRefreshTrigger(prev => prev + 1)}
             disabled={isLoading}
-            className="p-2 rounded-lg text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 border border-gray-200 bg-white transition-colors disabled:opacity-50 shadow-sm"
-            title={t("otps.refreshTitle")}
-          >
-            <RefreshCw size={16} className={isLoading ? "animate-spin text-emerald-500" : ""} />
-          </button>
+          />
 
-          {/* Tombol Sort Order */}
-          <button
-            onClick={toggleSortOrder}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all border bg-white text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 hover:border-emerald-200 border-gray-200 text-sm font-medium shadow-sm"
-            title={t("otps.sortTitle")}
-          >
-            <Clock size={14} className={sortOrder === "desc" ? "text-emerald-500" : "text-gray-400"} />
-            <span>{sortOrder === "desc" ? t("otps.latest") : t("otps.oldest")}</span>
-            {sortOrder === "desc" ? (
-              <ArrowDown size={14} className="text-gray-400" />
-            ) : (
-              <ArrowUp size={14} className="text-gray-400" />
-            )}
-          </button>
+          {/* Pemisah antara navigasi data dan aksi ekspor */}
+          <span aria-hidden="true" className="w-px h-6 bg-line-medium" />
 
-          {/* Tombol Modal Filter */}
-          <button
-            onClick={() => setIsFilterOpen(true)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all border text-sm font-medium shadow-sm ${
-              isFilterActive
-                ? "bg-emerald-50 text-emerald-600 border-emerald-200"
-                : "bg-white text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 border-gray-200 hover:border-emerald-200"
-            }`}
-            title={t("otps.filterTooltip")}
+          {/* Tombol Ekspor Excel: mengikuti pencarian, status konten, filter, dan urutan yang aktif */}
+          <BlueButton
+            size="sm"
+            prominence="secondary"
+            loading={isExporting}
+            disabled={isLoading || totalItems === 0}
+            onClick={handleExportExcel}
+            icon={<FileSpreadsheet size={16} />}
+            title={t("otpExport.buttonTooltip", "Download every OTP matching the current filters as an Excel file")}
+            aria-label={t("otpExport.button", "Export Excel")}
           >
-            <Filter size={14} className={isFilterActive ? "text-emerald-600" : "text-gray-400"} />
-            <span className="hidden xl:inline">{t("otps.filter")}</span>
-            {isFilterActive && (
-              <span className="flex items-center justify-center w-4 h-4 ml-1 text-[10px] text-white bg-emerald-500 rounded-full">
-                !
-              </span>
-            )}
-          </button>
+            <span className="hidden sm:inline">
+              {isExporting ? t("otpExport.exporting", "Exporting...") : t("otpExport.button", "Export Excel")}
+            </span>
+          </BlueButton>
+        </>
+      }
+      // Navigasi Pagination di footer kartu (dinonaktifkan sementara saat data dimuat)
+      footer={
+        totalPages > 1 ? (
+          <div inert={isLoading} className={cx("flex justify-end transition-opacity", isLoading && "opacity-50")}>
+            <BluePagination current={currentPage} totalPages={totalPages} onChange={setCurrentPage} />
+          </div>
+        ) : undefined
+      }
+    >
+      <div className="space-y-4">
 
-          {/* Search Bar */}
-          <div className="relative w-full sm:w-50">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-            <input
+        {/* Kontrol Toolbar: pencarian & status konten di kiri, urutan & filter di kanan */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            {/* Search Bar */}
+            <BlueTextField
               type="text"
+              fieldSize="sm"
+              variant="outline"
+              leadingIcon={<Search size={16} />}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t("otps.search")}
-              className="w-full pl-9 pr-4 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm"
+              aria-label={t("otps.search")}
+              className="w-full sm:w-72"
             />
+
+            {/* Pilihan status konten: aktif (bawaan), diarsipkan, atau semua */}
+            <OTPContentStatusFilter value={contentStatus} onChange={handleContentStatusChange} />
           </div>
 
-          {/* Navigasi Pagination */}
-          <div className={`flex items-center gap-1 bg-gray-50 border border-gray-200 rounded-lg p-1 ${totalPages <= 1 ? "opacity-0 pointer-events-none" : "opacity-100"}`}>
-            <button onClick={() => setCurrentPage(p => Math.max(p - 1, 1))} disabled={currentPage === 1 || isLoading} className="p-1 rounded text-gray-600 hover:bg-white disabled:opacity-30 transition-colors">
-              <ChevronLeft size={16} />
-            </button>
-            <span className="text-xs font-medium text-slate-700 px-2">{currentPage}/{totalPages}</span>
-            <button onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))} disabled={currentPage === totalPages || isLoading} className="p-1 rounded text-gray-600 hover:bg-white disabled:opacity-30 transition-colors">
-              <ChevronRight size={16} />
-            </button>
+          <div className="flex items-center gap-2">
+
+            {/* Tombol Sort Order */}
+            <BlueChip
+              onClick={toggleSortOrder}
+              title={t("otps.sortTitle")}
+              icon={<Clock size={16} className={sortOrder === "desc" ? "text-info" : "text-icon"} />}
+            >
+              <span>{sortOrder === "desc" ? t("otps.latest") : t("otps.oldest")}</span>
+              {sortOrder === "desc" ? (
+                <ArrowDown size={16} className="text-icon" />
+              ) : (
+                <ArrowUp size={16} className="text-icon" />
+              )}
+            </BlueChip>
+
+            {/* Tombol Modal Filter (berstatus terpilih ketika ada filter aktif) */}
+            <BlueChip
+              selected={isFilterActive}
+              onClick={() => setIsFilterOpen(true)}
+              title={t("otps.filterTooltip")}
+              icon={<Filter size={16} className={isFilterActive ? undefined : "text-icon"} />}
+            >
+              <span className="hidden xl:inline">{t("otps.filter")}</span>
+              {isFilterActive && (
+                <span className="flex items-center justify-center w-4 h-4 text-caption-2 text-ink-inverted bg-brand rounded-full">
+                  !
+                </span>
+              )}
+            </BlueChip>
           </div>
         </div>
+
+        {/* Area Konten: Kondisi Loading, Kosong, atau Daftar Kartu OTP */}
+        {isLoading ? (
+          <div className="py-12 flex flex-col items-center gap-3">
+            <BlueSpinner size="lg" />
+            <span className="text-body-2 text-ink-medium">{t("otps.loading")}</span>
+          </div>
+        ) : otps.length === 0 ? (
+          <BlueEmptyState icon={<KeyRound size={28} />} title={t("otps.empty")} />
+        ) : (
+          <div className="space-y-4">
+            {otps.map((otp: any) => (
+              <OTPCard key={otp.id} otp={otp} />
+            ))}
+          </div>
+        )}
       </div>
-
-      {/* Area Konten: Kondisi Loading, Kosong, atau Daftar Kartu OTP */}
-      {isLoading ? (
-        <div className="py-12 flex flex-col items-center text-emerald-500 gap-2">
-          <Loader2 className="animate-spin" size={24} />
-          <span className="text-sm font-medium text-gray-500">{t("otps.loading")}</span>
-        </div>
-      ) : otps.length === 0 ? (
-        <div className="py-12 text-center text-gray-400 italic text-sm">{t("otps.empty")}</div>
-      ) : (
-        <div className="space-y-4">
-          {otps.map((otp: any) => (
-            <OTPCard key={otp.id} otp={otp} />
-          ))}
-        </div>
-      )}
 
       {/* Modal Dialog Pengaturan Filter Lanjutan */}
       <FilterModal
@@ -225,6 +335,6 @@ export default function OtpListSection({ userId }: { userId: number }) {
         fields={FILTER_FIELDS}
         currentFilters={filters}
       />
-    </div>
+    </BlueCard>
   );
 }

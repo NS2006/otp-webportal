@@ -1,7 +1,7 @@
-import Modal from "./Modal";
 import { Store, Users, Search } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { BlueButton, BlueEmptyState, BlueModal, BlueTextField } from "./blue";
 import type { ViewResponsibilitiesModalProps } from "../types/Props";
 
 /**
@@ -43,83 +43,84 @@ export default function ViewResponsibilitiesModal({
   });
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md">
-      <div className="space-y-3 py-2">
-        
+    <BlueModal
+      open={isOpen}
+      onClose={onClose}
+      title={title}
+      size="sm"
+      footer={
+        /* Tombol Close Modal */
+        <BlueButton prominence="secondary" size="sm" onClick={onClose}>
+          {t("common.close", "Close")}
+        </BlueButton>
+      }
+    >
+      <div className="space-y-3">
+
         {/* Deskripsi */}
-        <p className="text-sm text-gray-500 mb-3">
-          {isUserTarget 
-            ? t("viewResponsibilitiesModal.descUser", "Daftar lengkap store yang terhubung dengan entitas ini:") 
+        <p className="text-body-2 text-ink-medium">
+          {isUserTarget
+            ? t("viewResponsibilitiesModal.descUser", "Daftar lengkap store yang terhubung dengan entitas ini:")
             : t("viewResponsibilitiesModal.descStore", "Daftar lengkap user yang terhubung dengan entitas ini:")}
         </p>
 
         {/* Kotak Pencarian */}
         {items.length > 0 && (
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isUserTarget ? t("viewResponsibilitiesModal.searchStore", "Cari nama store...") : t("viewResponsibilitiesModal.searchUser", "Cari nama user...")}
-              className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-shadow"
-            />
-          </div>
+          <BlueTextField
+            type="text"
+            fieldSize="sm"
+            variant="outline"
+            leadingIcon={<Search size={16} />}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={isUserTarget ? t("viewResponsibilitiesModal.searchStore", "Cari nama store...") : t("viewResponsibilitiesModal.searchUser", "Cari nama user...")}
+          />
         )}
 
         {/* Kondisi Konten: Kosong Total, Tidak Ada Hasil Filter, atau Daftar Item Terhubung */}
         {items.length === 0 ? (
-          <div className="py-8 text-center text-sm text-gray-400 italic">
-            {isUserTarget 
-              ? t("viewResponsibilitiesModal.emptyStore", "Belum ada store yang ditugaskan.") 
+          <BlueEmptyState
+            icon={<Icon size={28} />}
+            title={isUserTarget
+              ? t("viewResponsibilitiesModal.emptyStore", "Belum ada store yang ditugaskan.")
               : t("viewResponsibilitiesModal.emptyUser", "Belum ada user yang ditugaskan.")}
-          </div>
+          />
         ) : filteredItems.length === 0 ? (
-          <div className="py-8 text-center text-sm text-gray-400 italic">
-            {t("viewResponsibilitiesModal.noResult", { query: searchQuery })}
-          </div>
+          <BlueEmptyState
+            icon={<Search size={28} />}
+            title={t("viewResponsibilitiesModal.noResult", { query: searchQuery })}
+          />
         ) : (
-          <div className="max-h-72 overflow-y-auto space-y-2 border border-gray-100 rounded-lg p-3 bg-gray-50/50">
+          <ul className="max-h-72 overflow-y-auto custom-scrollbar rounded-lg border border-line-medium divide-y divide-line-medium">
             {filteredItems.map((item: any) => {
               const entity = isUserTarget ? item.store : item.user;
               return (
-                <div 
-                  key={entity?.id || item.id} 
-                  className="flex items-center justify-between p-2.5 bg-white rounded-md border border-gray-100 shadow-2xs"
+                <li
+                  key={entity?.id || item.id}
+                  className="flex items-center justify-between gap-3 px-3 py-2.5"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 rounded-full bg-info-low text-info flex items-center justify-center shrink-0">
                       <Icon size={14} />
                     </div>
-                    <span className="text-sm font-medium text-slate-700 truncate">
+                    <span className="text-body-2 text-ink truncate">
                       {entity?.name || item.name}
                     </span>
                   </div>
-                  
+
                   {/* Informasi Nomor Telepon atau Email */}
                   {(entity?.phoneNumber || entity?.email) && (
-                    <span className="text-xs text-gray-400 font-mono shrink-0">
+                    <span className="text-caption-1 text-ink-low shrink-0">
                       {entity.phoneNumber || entity.email}
                     </span>
                   )}
-                </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
 
-        {/* Tombol Close Modal */}
-        <div className="flex justify-end pt-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors font-medium text-sm"
-          >
-            {t("common.close", "Close")}
-          </button>
-        </div>
-
       </div>
-    </Modal>
+    </BlueModal>
   );
 }

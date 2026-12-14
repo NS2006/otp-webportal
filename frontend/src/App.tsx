@@ -1,6 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useOutletContext } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { BlueSpinner } from './components/blue';
 
 import MainLayout from './layouts/MainLayout';
 import ManageLayout from './layouts/ManageLayout';
@@ -24,8 +24,8 @@ const ManageSettings = lazy(() => import('./pages/admin/ManageSettings'));
  * Komponen UI fallback yang dirender selama proses pengunduhan chunk kode halaman aktif.
  */
 const PageLoader = () => (
-  <div className="flex items-center justify-center min-h-screen bg-gray-100 text-emerald-500">
-    <Loader2 className="animate-spin" size={40} />
+  <div className="flex items-center justify-center min-h-screen bg-surface-medium">
+    <BlueSpinner size="lg" label="Loading" />
   </div>
 );
 

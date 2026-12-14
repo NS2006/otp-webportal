@@ -70,5 +70,11 @@ export type SidebarProps = {
   activeSection: string;
   onScrollToTop: () => void;
   onScrollToSection: (sectionId: string, menuKey: string) => void;
-  onLogout: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+};
+
+/** Properti untuk komponen TopBar */
+export type TopBarProps = {
+  user: { name: string; email: string } | null;
+  isAdmin: boolean;
+  onLogout: () => void;
 };

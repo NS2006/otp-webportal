@@ -1,5 +1,157 @@
 @import "tailwindcss";
+@import "./styles/blue-tokens.css";
+/* In the components layer so Tailwind utilities passed via className can still override */
+@import "./components/blue/blue-components.css" layer(components);
 
-button{
+/*
+ * BLUE3 tokens exposed as Tailwind utilities (see src/components/blue/README.md).
+ * e.g. bg-surface-medium, text-ink-medium, border-line-medium, bg-brand, text-danger,
+ *      bg-success-low, text-headline-3, text-body-2, shadow-blu.
+ */
+@theme inline {
+  --font-sans: var(--blu-font-family);
+
+  /* Neutral surfaces, text, icon, borders */
+  --color-surface: var(--blu-bg-default);
+  --color-surface-low: var(--blu-bg-low);
+  --color-surface-medium: var(--blu-bg-medium);
+  --color-surface-high: var(--blu-bg-high);
+  --color-surface-disabled: var(--blu-bg-disabled);
+  --color-ink: var(--blu-text-high);
+  --color-ink-medium: var(--blu-text-medium);
+  --color-ink-low: var(--blu-text-low);
+  --color-ink-disabled: var(--blu-text-disabled);
+  --color-ink-inverted: var(--blu-text-inverted);
+  --color-icon: var(--blu-icon-default);
+  --color-line: var(--blu-border-default);
+  --color-line-medium: var(--blu-border-medium);
+  --color-line-low: var(--blu-border-low);
+
+  /* Brand (interactive blue) */
+  --color-brand: var(--blu-brand);
+  --color-brand-hover: var(--blu-brand-hover);
+  --color-brand-pressed: var(--blu-brand-pressed);
+  --color-link: var(--blu-link);
+
+  /* Semantic families: <name> = text, -high/-medium = solid fills, -low/-lowest = tints */
+  --color-info: var(--blu-info-text);
+  --color-info-high: var(--blu-info-bg-high);
+  --color-info-medium: var(--blu-info-bg-medium);
+  --color-info-low: var(--blu-info-bg-low);
+  --color-info-lowest: var(--blu-info-bg-default);
+  --color-info-border: var(--blu-info-border);
+  --color-info-border-low: var(--blu-info-border-low);
+
+  --color-danger: var(--blu-danger-text);
+  --color-danger-high: var(--blu-danger-bg-high);
+  --color-danger-medium: var(--blu-danger-bg-medium);
+  --color-danger-low: var(--blu-danger-bg-low);
+  --color-danger-lowest: var(--blu-danger-bg-default);
+  --color-danger-border: var(--blu-danger-border);
+  --color-danger-border-low: var(--blu-danger-border-low);
+
+  --color-success: var(--blu-success-text);
+  --color-success-high: var(--blu-success-bg-high);
+  --color-success-medium: var(--blu-success-bg-medium);
+  --color-success-low: var(--blu-success-bg-low);
+  --color-success-lowest: var(--blu-success-bg-default);
+  --color-success-border: var(--blu-success-border);
+  --color-success-border-low: var(--blu-success-border-low);
+
+  --color-alert: var(--blu-alert-text);
+  --color-alert-high: var(--blu-alert-bg-high);
+  --color-alert-medium: var(--blu-alert-bg-medium);
+  --color-alert-low: var(--blu-alert-bg-low);
+  --color-alert-lowest: var(--blu-alert-bg-default);
+  --color-alert-border: var(--blu-alert-border);
+  --color-alert-border-low: var(--blu-alert-border-low);
+
+  /* Accents (use sparingly, e.g. to tell channels apart) */
+  --color-orange: var(--blu-orange-40);
+  --color-orange-high: var(--blu-orange-70);
+  --color-orange-low: var(--blu-orange-95);
+  --color-tosca: var(--blu-tosca-40);
+  --color-tosca-high: var(--blu-tosca-60);
+  --color-tosca-low: var(--blu-tosca-95);
+  --color-sky: var(--blu-light-blue-40);
+  --color-sky-high: var(--blu-light-blue-60);
+  --color-sky-low: var(--blu-light-blue-95);
+
+  --shadow-blu: var(--blu-shadow-1);
+  --shadow-blu-raised: var(--blu-shadow-2);
+
+  /* BLUE3 type scale (web): size / line-height / weight */
+  --text-headline-1: 40px;
+  --text-headline-1--line-height: 48px;
+  --text-headline-1--font-weight: 600;
+  --text-headline-2: 32px;
+  --text-headline-2--line-height: 38px;
+  --text-headline-2--font-weight: 600;
+  --text-headline-3: 24px;
+  --text-headline-3--line-height: 28px;
+  --text-headline-3--font-weight: 600;
+  --text-title-1: 20px;
+  --text-title-1--line-height: 24px;
+  --text-title-1--font-weight: 600;
+  --text-title-2: 18px;
+  --text-title-2--line-height: 24px;
+  --text-title-2--font-weight: 600;
+  --text-subtitle-1: 16px;
+  --text-subtitle-1--line-height: 20px;
+  --text-subtitle-1--font-weight: 600;
+  --text-subtitle-2: 14px;
+  --text-subtitle-2--line-height: 18px;
+  --text-subtitle-2--font-weight: 600;
+  --text-body-1: 16px;
+  --text-body-1--line-height: 20px;
+  --text-body-1--font-weight: 500;
+  --text-body-2: 14px;
+  --text-body-2--line-height: 18px;
+  --text-body-2--font-weight: 500;
+  --text-label: 12px;
+  --text-label--line-height: 16px;
+  --text-label--font-weight: 600;
+  --text-caption-1: 12px;
+  --text-caption-1--line-height: 16px;
+  --text-caption-1--font-weight: 500;
+  --text-caption-2: 10px;
+  --text-caption-2--line-height: 14px;
+  --text-caption-2--font-weight: 500;
+}
+
+@layer base {
+  /* html tetap 16px agar skala spacing Tailwind (rem) = 4px; ukuran dasar 14px BLUE dipasang di body */
+  html {
+    font-family: var(--blu-font-family);
+    background-color: var(--blu-bg-medium);
+  }
+
+  body {
+    font-family: var(--blu-font-family);
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: var(--blu-font-weight-medium);
+    color: var(--blu-text-high);
+    background-color: var(--blu-bg-medium);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
     cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--blu-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Thin neutral scrollbar used by scrollable panels */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--blu-border-default) transparent;
 }

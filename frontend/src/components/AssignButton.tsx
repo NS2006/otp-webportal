@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { ShieldPlus, Search, Loader2 } from "lucide-react";
+import { useId, useState } from "react";
+import { ShieldPlus, Search } from "lucide-react";
 import { useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import Modal from "./Modal";
+import { BlueButton, BlueCheckbox, BlueEmptyState, BlueModal, BlueSpinner, BlueTextField } from "./blue";
 import type { FormEvent } from "react";
 import type { LayoutContextType } from "../layouts/MainLayout";
 import type { AssignButtonProps } from "../types/Props";
@@ -30,6 +30,9 @@ export default function AssignButton({ targetId, targetName, targetType, onAssig
   const [searchQuery, setSearchQuery] = useState(""); 
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  // ID unik form agar tombol simpan di footer modal tetap terhubung ke form
+  const formId = useId();
 
   /**
    * Menangani aksi pembukaan modal dan melakukan pengambilan data awal (fetching)
@@ -123,104 +126,95 @@ export default function AssignButton({ targetId, targetName, targetType, onAssig
   return (
     <>
       {/* Tombol untuk Modal */}
-      <button
+      <BlueButton
+        prominence="tertiary"
+        size="xs"
+        icon={<ShieldPlus size={14} />}
         onClick={handleOpenModal}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-600 rounded-lg text-xs font-medium transition-colors"
         title={targetType === "user" ? t("assignButton.assignStores", "Assign Stores") : t("assignButton.assignUsers", "Assign Users")}
       >
-        <ShieldPlus size={14} />
         {targetType === "user" ? t("assignButton.assignStores", "Assign Stores") : t("assignButton.assignUsers", "Assign Users")}
-      </button>
+      </BlueButton>
 
       {/* Modal Dialog Management */}
-      <Modal
-        isOpen={isModalOpen}
+      <BlueModal
+        open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={targetType === "user" ? t("assignButton.modalTitleUser", { name: targetName }) : t("assignButton.modalTitleStore", { name: targetName })}
-        maxWidth="max-w-xl" 
+        size="md"
+        footer={
+          <>
+            {/* Tombol Aksi Bawah (Cancel & Save), tombol Save terhubung ke form melalui atribut form */}
+            <BlueButton prominence="secondary" size="sm" onClick={() => setIsModalOpen(false)}>
+              {t("common.cancel", "Cancel")}
+            </BlueButton>
+            <BlueButton type="submit" form={formId} size="sm" loading={isSaving} disabled={isLoading}>
+              {isSaving ? t("assignButton.saving", "Saving...") : t("assignButton.save", "Save Assignments")}
+            </BlueButton>
+          </>
+        }
       >
-        <form onSubmit={handleSave} className="space-y-4">
-          <p className="text-sm text-gray-500 mb-2">
-            {targetType === "user" 
-              ? t("assignButton.descriptionUser", "Pilih store yang menjadi tanggung jawab user ini:") 
+        <form id={formId} onSubmit={handleSave} className="space-y-4">
+          <p className="text-body-2 text-ink-medium">
+            {targetType === "user"
+              ? t("assignButton.descriptionUser", "Pilih store yang menjadi tanggung jawab user ini:")
               : t("assignButton.descriptionStore", "Pilih user yang bertanggung jawab atas store ini:")}
           </p>
 
           {/* Kotak Pencarian (Hanya muncul jika data selesai dimuat dan ada item) */}
           {!isLoading && items.length > 0 && (
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={targetType === "user" ? t("assignButton.searchStorePlaceholder", "Cari nama store...") : t("assignButton.searchUserPlaceholder", "Cari nama user atau email...")}
-                className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              />
-            </div>
+            <BlueTextField
+              type="text"
+              fieldSize="sm"
+              variant="outline"
+              leadingIcon={<Search size={16} />}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={targetType === "user" ? t("assignButton.searchStorePlaceholder", "Cari nama store...") : t("assignButton.searchUserPlaceholder", "Cari nama user atau email...")}
+            />
           )}
 
           {/* Kondisi Loading / Tampilan Daftar Item */}
           {isLoading ? (
-            <div className="py-12 flex flex-col items-center justify-center text-sm text-emerald-500 gap-3">
-              <Loader2 className="animate-spin" size={28} />
+            <div className="py-12 flex flex-col items-center justify-center gap-3 text-body-2 text-ink-medium">
+              <BlueSpinner size="lg" />
               <span>{t("assignButton.loading", "Memuat data...")}</span>
             </div>
           ) : (
-            <div className="max-h-64 overflow-y-auto space-y-2 border border-gray-100 rounded-lg p-3 bg-gray-50/50 custom-scrollbar">
+            <div className="max-h-64 overflow-y-auto custom-scrollbar flex flex-col rounded-lg border border-line-medium divide-y divide-line-medium">
               {filteredItems.length === 0 ? (
-                <div className="py-6 text-center text-sm text-gray-400 italic">
-                  {t("assignButton.noDataMatch", { query: searchQuery })}
-                </div>
+                <BlueEmptyState
+                  icon={<Search size={28} />}
+                  title={t("assignButton.noDataMatch", { query: searchQuery })}
+                />
               ) : (
                 filteredItems.map((item) => (
-                  <label 
-                    key={item.id} 
-                    className="flex items-center justify-between gap-3 p-2.5 hover:bg-white rounded-md cursor-pointer transition-colors border border-transparent hover:border-gray-100 hover:shadow-2xs"
-                  >
-                    <div className="flex items-center gap-3 min-w-0 pr-2">
-                      <input
-                        type="checkbox"
-                        checked={selectedIds.includes(item.id)}
-                        onChange={() => handleCheckboxChange(item.id)}
-                        className="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 shrink-0"
-                      />
-                      <span className="text-sm font-medium text-slate-700 truncate" title={item.name}>
-                        {item.name}
-                      </span>
-                    </div>
+                  // Seluruh baris dapat diklik untuk mencentang item (label checkbox melebar penuh)
+                  <BlueCheckbox
+                    key={item.id}
+                    checked={selectedIds.includes(item.id)}
+                    onChange={() => handleCheckboxChange(item.id)}
+                    className="w-full px-3 py-2.5 hover:bg-surface-low transition-colors [&>span]:flex-1 [&>span]:min-w-0"
+                    label={
+                      <span className="flex items-center justify-between gap-3">
+                        <span className="text-body-2 text-ink truncate min-w-0" title={item.name}>
+                          {item.name}
+                        </span>
 
-                    {item.subtitle && (
-                      <span className="text-xs text-gray-400 shrink-0 font-mono">
-                        {item.subtitle}
+                        {item.subtitle && (
+                          <span className="text-caption-1 text-ink-low shrink-0">
+                            {item.subtitle}
+                          </span>
+                        )}
                       </span>
-                    )}
-                  </label>
+                    }
+                  />
                 ))
               )}
             </div>
           )}
-
-          {/* Tombol Aksi Bawah (Cancel & Save) */}
-          <div className="flex justify-end gap-3 mt-6">
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors font-medium text-sm"
-            >
-              {t("common.cancel", "Cancel")}
-            </button>
-            <button
-              type="submit"
-              disabled={isSaving || isLoading}
-              className="flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors font-medium text-sm disabled:opacity-50"
-            >
-              {isSaving && <Loader2 className="animate-spin" size={16} />}
-              {isSaving ? t("assignButton.saving", "Saving...") : t("assignButton.save", "Save Assignments")}
-            </button>
-          </div>
         </form>
-      </Modal>
+      </BlueModal>
     </>
   );
 }

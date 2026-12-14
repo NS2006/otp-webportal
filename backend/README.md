@@ -318,7 +318,10 @@ Backend menggunakan **Prisma ORM** untuk menyimpan dan mengambil data dari MySQL
 
 Data yang dikelola Backend mencakup:
 
-* OTP records.
+* OTP header (`otps`): waktu diterima, saluran, tipe, status reveal, store, sender, dan `contentPurgedAt`.
+* OTP content (`otp_contents`, relasi 1:1): kode & pesan terenkripsi AES-256-GCM.
+* Catatan reveal OTP (`otp_reveals`).
+* Log email notifikasi (`otp_notifications`).
 * Device.
 * Device public key.
 * User.
@@ -333,10 +336,12 @@ Database schema tersedia pada:
 prisma/schema.prisma
 ```
 
-Migration Prisma tersedia pada:
+Migrasi manual untuk database yang sudah berisi data tersedia pada:
 ```text id="x8q0vc"
-prisma/migrations/
+prisma/manual-migrations/
 ```
+
+> Untuk database lama, jalankan `prisma/manual-migrations/2026-12-14_split-otp-content.sql` (setelah backup) sebelum deploy kode baru. Jangan gunakan `prisma db push` untuk upgrade ini karena kolom kode/pesan OTP akan terhapus sebelum datanya dipindahkan ke `otp_contents`.
 
 ---
 
@@ -368,7 +373,48 @@ Nodemailer
 User Email Inbox
 ```
 
+Email dikirim **satu per penerima** (maksimal 3 sekaligus), sehingga kegagalan satu alamat tidak menggagalkan penerima lain. Setiap hasil pengiriman dicatat di tabel `otp_notifications`:
+
+| Kolom | Keterangan |
+|---|---|
+| `recipientName`, `recipientEmail` | Disalin saat pengiriman, tetap terbaca walau user diubah atau dihapus (`userId` menjadi `NULL`). |
+| `status` | `SENT` atau `FAILED`. |
+| `errorMessage` | Alasan gagal dari SMTP (maksimal 255 karakter). |
+| `smtpMessageId` | Message-ID dari SMTP server untuk penelusuran di log mail server. |
+| `sentAt` | Waktu pengiriman (waktu coba ulang jika email dicoba ulang). |
+
+Subjek dan isi email tidak disimpan karena memuat kode OTP. Jika tidak ada user aktif yang di-assign ke store, tidak ada email dan tidak ada baris log.
+
+### Coba ulang otomatis
+Email yang gagal **sementara** dicoba ulang **satu kali**, 30 detik setelah gagal. Jika gagal lagi, selesai (status tetap `FAILED`). Tidak ada data tambahan yang disimpan: hasil coba ulang hanya memperbarui baris log yang sama (status, alasan gagal, Message-ID, dan `sentAt`).
+
+| Jenis kegagalan | Contoh | Dicoba ulang? |
+|---|---|---|
+| Balasan SMTP `4xx` (sementara) | `421` koneksi diputus / server sibuk, `450`/`451`/`452` mailbox sementara tidak tersedia | Ya |
+| Server email tidak dapat dihubungi | `ECONNREFUSED`, `ETIMEDOUT`, `ENOTFOUND` (kode Nodemailer `ESOCKET`, `ETIMEDOUT`, `EDNS`) | Ya |
+| Balasan SMTP `5xx` (permanen) | `550` alamat tidak dikenal, `553` alamat tidak valid, `554` pesan ditolak | Tidak |
+| Login SMTP ditolak | `535` (cek `MAIL_USERNAME`/`MAIL_PASSWORD`) | Tidak, agar akun SMTP tidak terkunci |
+
+Coba ulang berjalan di latar belakang dengan timer di memori (`src/jobs/OtpNotifier.ts`), sehingga request ingest dari perangkat tidak ikut menunggu. Jika backend dimatikan sebelum coba ulang berjalan, coba ulang tidak dilakukan. Coba ulang dibatalkan jika baru berjalan lebih dari **2 menit** setelah gagal, karena OTP kemungkinan sudah kedaluwarsa. Jeda dan batas waktu ini diatur oleh `EMAIL_RETRY_DELAY_MS` dan `EMAIL_RETRY_WINDOW_MS`.
+
+`SENT` berarti email diterima SMTP server perusahaan. Penolakan setelah itu (bounce, diblokir kebijakan admin, spam) dikirim sebagai email bounce ke mailbox pengirim dan tidak tercatat di aplikasi.
+
 Konfigurasi SMTP/email disimpan melalui environment variable Backend.
+
+---
+
+# Retensi Data OTP
+Dua job harian di `src/jobs/OtpCleanup.ts`, dijadwalkan dalam **WIB** (`Asia/Jakarta`) apa pun zona waktu server:
+
+| Job | Jadwal | Proses |
+|---|---|---|
+| Purge konten | `0 0 * * *` | Menghapus `otp_contents` milik OTP yang lebih lama dari `otpContentRetentionDays` dan mengisi `otps.contentPurgedAt`. Header, reveal, dan log email tetap disimpan. |
+| Hapus histori | `30 0 * * *` | Menghapus `otps` yang lebih lama dari `otpHistoryRetentionMonths`; `otp_contents`, `otp_reveals`, dan `otp_notifications` ikut terhapus (cascade). |
+
+* Pengaturan disimpan di `system_settings` dan divalidasi oleh `PUT /api/settings`: konten 1-90 hari, histori 1-24 bulan, dan histori harus lebih lama dari konten (1 bulan = 28 hari).
+* Perhitungan bulan memakai tanggal terakhir bulan jika tanggalnya tidak ada (31 Maret - 1 bulan = 28/29 Februari).
+* Data diproses per batch 500 OTP. Jika nilai di database tidak valid, job memakai nilai default (7 hari / 6 bulan).
+* Reveal OTP yang kontennya sudah dihapus mengembalikan HTTP `410` dengan kode `OTP_CONTENT_PURGED`.
 
 ---
 
@@ -477,6 +523,17 @@ npx prisma generate
 ## Reset Database
 ```bash id="b6m3xf"
 npx prisma db push --force-reset
+```
+
+## Integration Test
+Test berjalan pada database MySQL terpisah (nama harus diakhiri `_test`, seluruh datanya akan dihapus) dan tidak pernah mengirim email sungguhan.
+
+```bash
+# Sekali: buat database kosong otp_webportal_test, lalu
+DATABASE_URL="mysql://root@localhost:3306/otp_webportal_test" npx prisma db push
+
+# Jalankan test (Git Bash)
+DATABASE_URL="mysql://root@localhost:3306/otp_webportal_test" MAIL_HOST=127.0.0.1 MAIL_PORT=9 npm test
 ```
 
 ## Prisma Studio

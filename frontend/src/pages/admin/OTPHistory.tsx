@@ -1,36 +1,50 @@
 import { useEffect, useState } from "react";
 import {
+    Archive,
     KeyRound,
     Search,
-    ChevronLeft,
-    ChevronRight,
     Clock,
-    Loader2,
     ArrowDown,
     ArrowUp,
     ArrowUpDown,
-    Eye,
     User,
     Mail,
     Filter,
+    FileSpreadsheet,
     Store as StoreIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { OTPService, type OTPHistory } from "../../services/OTPService";
+import { useOutletContext } from "react-router-dom";
+import type { LayoutContextType } from "../../layouts/MainLayout";
+import { OTPService, countNotifications, type OTPHistory } from "../../services/OTPService";
 import FilterModal from "../../components/FilterModal";
+import OTPDetailModal from "../../components/OTPDetailModal";
+import OTPContentStatusFilter, { type ContentStatus } from "../../components/OTPContentStatusFilter";
+import { APP_TIME_ZONE } from "../../utils/dateTime";
+import {
+    BlueBadge,
+    BlueButton,
+    BlueCard,
+    BlueEmptyState,
+    BluePagination,
+    BlueSpinner,
+    BlueTextField,
+    cx,
+} from "../../components/blue";
 
 // Tipe data untuk kolom yang dapat diurutkan
-type SortColumn = "receivedDate" | "store" | "revealStatus" | "revealedAt";
+type SortColumn = "receivedDate" | "store" | "revealedAt";
 
 /**
  * OTPHistory Component
- * 
+ *
  * Komponen ini menampilkan halaman riwayat OTP secara keseluruhan.
- * Dilengkapi dengan fitur pencarian (debounced), pengurutan tabel (sorting), 
+ * Dilengkapi dengan fitur pencarian (debounced), pengurutan tabel (sorting),
  * penyaringan data lanjutan (filtering) melalui modal, dan penomoran halaman (pagination) server-side.
  */
 export default function OTPHistory() {
     const { t, i18n } = useTranslation();
+    const { showFeedbackModal } = useOutletContext<LayoutContextType>();
 
     // Struktur input yang akan ditampilkan di dalam FilterModal
     const FILTER_FIELDS = [
@@ -69,22 +83,30 @@ export default function OTPHistory() {
     // State manajemen data dan status antarmuka
     const [otpHistories, setOtpHistories] = useState<OTPHistory[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    
+
     // State untuk fitur pencarian dengan teknik debounce
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
-    
+
     // State untuk fitur paginasi server-side
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalItems, setTotalItems] = useState(0);
-    
+
     // State untuk fitur pengurutan dan penyaringan
     const [sortBy, setSortBy] = useState<SortColumn>("receivedDate");
     const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
     const [isFilterOpen, setIsFilterOpen] = useState(false);
     const [filters, setFilters] = useState<Record<string, string>>({});
-    
+    // Status konten yang ditampilkan; bawaan hanya OTP aktif (kode & pesan masih tersedia)
+    const [contentStatus, setContentStatus] = useState<ContentStatus>("active");
+
+    // OTP yang detailnya sedang dibuka (klik pada baris tabel)
+    const [selectedOtp, setSelectedOtp] = useState<OTPHistory | null>(null);
+
+    // Status proses ekspor Excel
+    const [isExporting, setIsExporting] = useState(false);
+
     /**
      * Menunda pembaruan nilai pencarian selama 500ms setelah pengguna berhenti mengetik.
      * Mencegah panggilan API yang berlebihan di setiap ketikan (keystroke).
@@ -107,7 +129,7 @@ export default function OTPHistory() {
             if (otpHistories.length === 0) {
                 setIsLoading(true);
             }
-            
+
             try {
                 const response = await OTPService.getOTPHistories(
                     page,
@@ -115,7 +137,8 @@ export default function OTPHistory() {
                     debouncedSearch,
                     sortBy,
                     sortOrder,
-                    filters 
+                    // "all" berarti tanpa filter status konten
+                    contentStatus === "all" ? filters : { ...filters, contentStatus }
                 );
                 setOtpHistories(response.data);
                 setTotalPages(response.totalPages);
@@ -128,7 +151,7 @@ export default function OTPHistory() {
         };
 
         fetchOTPHistories();
-    }, [page, debouncedSearch, sortBy, sortOrder, filters]);
+    }, [page, debouncedSearch, sortBy, sortOrder, filters, contentStatus]);
 
     // Helper
     const localeLang = i18n.language === "id" ? "id-ID" : "en-US";
@@ -139,6 +162,7 @@ export default function OTPHistory() {
     const formatDate = (date: string | null | undefined) => {
         if (!date) return "-";
         return new Date(date).toLocaleString(localeLang, {
+            timeZone: APP_TIME_ZONE,
             day: "2-digit",
             month: "short",
             year: "numeric",
@@ -150,28 +174,17 @@ export default function OTPHistory() {
 
     /**
      * Merender badge visual untuk menunjukkan saluran pengiriman OTP (WA, WA4B, SMS).
+     * Warna badge: WhatsApp = hijau, WhatsApp Business = tosca, SMS = biru.
      */
     const renderChannelBadge = (via: string) => {
         const upperVia = via?.toUpperCase();
         if (upperVia === "WA4B") {
-            return (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                    WhatsApp Business
-                </span>
-            );
+            return <BlueBadge color="tosca">WhatsApp Business</BlueBadge>;
         }
         if (upperVia === "WA") {
-            return (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    WhatsApp
-                </span>
-            );
+            return <BlueBadge color="green">WhatsApp</BlueBadge>;
         }
-        return (
-            <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                SMS
-            </span>
-        );
+        return <BlueBadge color="blue">SMS</BlueBadge>;
     };
 
     /**
@@ -195,8 +208,68 @@ export default function OTPHistory() {
         setPage(1); // Reset ke halaman pertama saat filter diterapkan
     };
 
+    /**
+     * Mengganti status konten yang ditampilkan (aktif / diarsipkan / semua).
+     */
+    const handleContentStatusChange = (status: ContentStatus) => {
+        setContentStatus(status);
+        setPage(1);
+    };
+
     // Mengecek apakah terdapat setidaknya satu filter yang sedang aktif
     const isFilterActive = Object.values(filters).some((val) => val !== "");
+
+    /**
+     * Mengekspor SELURUH riwayat OTP yang sesuai dengan pencarian, status konten, filter, dan urutan
+     * yang sedang aktif ke file Excel. Untuk penelusuran (traceback): file tidak memuat kode & pesan OTP.
+     */
+    const handleExportExcel = async () => {
+        setIsExporting(true);
+        try {
+            const requestFilters = contentStatus === "all" ? filters : { ...filters, contentStatus };
+            const result = await OTPService.exportOTPHistories(debouncedSearch, sortBy, sortOrder, requestFilters);
+
+            if (result.exportedItems === 0) {
+                showFeedbackModal(
+                    "error",
+                    t("otpExport.feedback.emptyTitle", "Nothing to export"),
+                    t("otpExport.feedback.empty", "No OTP matches the current filters.")
+                );
+                return;
+            }
+
+            const storedUser = localStorage.getItem("currentUser");
+            const currentUser = storedUser ? JSON.parse(storedUser) : null;
+
+            // Pembuat file Excel hanya dimuat saat admin benar-benar mengekspor
+            const { downloadOtpHistoryExcel } = await import("../../services/OtpExcelExport");
+            await downloadOtpHistoryExcel(result, {
+                search: debouncedSearch,
+                contentStatus,
+                filters,
+                sortBy,
+                sortOrder,
+                exportedBy: currentUser ? { name: currentUser.name, email: currentUser.email } : null,
+            }, t);
+
+            showFeedbackModal(
+                "success",
+                t("otpExport.feedback.successTitle", "Export complete"),
+                result.truncated
+                    ? t("otpExport.feedback.truncated", { count: result.exportedItems, total: result.totalItems })
+                    : t("otpExport.feedback.success", { count: result.exportedItems })
+            );
+        } catch (error) {
+            console.error("Gagal mengekspor histori OTP:", error);
+            showFeedbackModal(
+                "error",
+                t("otpExport.feedback.errorTitle", "Export failed"),
+                t("otpExport.feedback.error", "The Excel file could not be created. Please try again.")
+            );
+        } finally {
+            setIsExporting(false);
+        }
+    };
 
     // Kolom Tabel
     const columns = [
@@ -204,8 +277,8 @@ export default function OTPHistory() {
             header: t("otpHistory.columns.receivedDate", "Received Date"),
             sortKey: "receivedDate",
             accessor: (otp: OTPHistory) => (
-                <div className="flex items-center gap-2 text-sm text-slate-600 font-medium">
-                    <Clock size={14} className="text-slate-400" />
+                <div className="flex items-center gap-2 text-ink-medium">
+                    <Clock size={14} className="text-icon" />
                     {formatDate(otp.receivedDate)}
                 </div>
             )
@@ -218,166 +291,242 @@ export default function OTPHistory() {
             header: t("otpHistory.columns.store", "Store"),
             sortKey: "store",
             accessor: (otp: OTPHistory) => (
-                <div className="flex items-center gap-2">
-                    <StoreIcon size={16} className="text-emerald-500" />
-                    <span className="font-medium text-slate-700">{otp.store?.name ?? "-"}</span>
+                // Nama store panjang dibungkus ke baris berikutnya agar kolom tidak melebar
+                <div className="flex items-start gap-2 min-w-56 max-w-72 whitespace-normal">
+                    <StoreIcon size={16} className="text-icon shrink-0 mt-0.5" />
+                    <span className="text-subtitle-2 text-ink wrap-break-word">{otp.store?.name ?? "-"}</span>
                 </div>
             )
         },
         {
             header: t("otpHistory.columns.sender", "Sender"),
             accessor: (otp: OTPHistory) => (
-                <span className="text-slate-600 font-medium">
+                <span className="block min-w-28 max-w-48 whitespace-normal wrap-break-word text-ink-medium">
                     {otp.sender?.name ?? t("otpHistory.unknownSender", "Unknown Sender")}
                 </span>
             )
         },
         {
-            header: t("otpHistory.columns.revealStatus", "Reveal Status"),
-            sortKey: "revealStatus",
-            accessor: (otp: OTPHistory) => (
-                otp.isRevealed ? (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
-                        <Eye size={12} /> {t("otpHistory.status.revealed", "Revealed")}
-                    </span>
-                ) : (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 text-slate-500 text-xs font-bold border border-slate-200">
-                        {t("otpHistory.status.hidden", "Hidden")}
-                    </span>
-                )
-            )
+            header: t("otpHistory.columns.emailed", "Emailed To"),
+            accessor: (otp: OTPHistory) => {
+                // Ringkasan log email notifikasi (daftar penerima ada di detail OTP)
+                const notifications = otp.notifications ?? [];
+                if (notifications.length === 0) {
+                    return (
+                        <span className="text-ink-low" title={t("otpNotifications.emptyTitle", "No email record")}>-</span>
+                    );
+                }
+                const { sent, failed } = countNotifications(notifications);
+                return (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        {sent > 0 && (
+                            <BlueBadge color="green" dot>
+                                {t("otpNotifications.sentCount", { count: sent })}
+                            </BlueBadge>
+                        )}
+                        {failed > 0 && (
+                            <BlueBadge color="red" dot>
+                                {t("otpNotifications.failedCount", { count: failed })}
+                            </BlueBadge>
+                        )}
+                    </div>
+                );
+            }
         },
         {
-            header: t("otpHistory.columns.revealedBy", "Revealed By"),
+            // Status reveal digabung dengan siapa dan kapan OTP ditampilkan
+            header: t("otpHistory.columns.revealStatus", "Reveal Status"),
             sortKey: "revealedAt",
             accessor: (otp: OTPHistory) => (
-                otp.reveal ? (
-                    <div className="space-y-1.5">
-                        <div className="flex items-center gap-2">
-                            <User size={14} className="text-slate-400 shrink-0" />
-                            <span className="font-semibold text-slate-800 text-xs truncate max-w-37.5">
-                                {otp.reveal.user.name}
-                            </span>
+                <div className="space-y-2">
+                    {/* Status reveal: hijau = sudah dibuka, abu-abu = belum dibuka */}
+                    {otp.isRevealed ? (
+                        <BlueBadge color="green" dot>
+                            {t("otpHistory.status.revealed", "Revealed")}
+                        </BlueBadge>
+                    ) : (
+                        <BlueBadge color="gray" dot>
+                            {t("otpHistory.status.hidden", "Hidden")}
+                        </BlueBadge>
+                    )}
+
+                    {/* User yang menampilkan OTP beserta waktunya */}
+                    {otp.reveal && (
+                        <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                                <User size={14} className="text-icon shrink-0" />
+                                <span className="text-label text-ink truncate max-w-48">
+                                    {otp.reveal.user.name}
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Mail size={14} className="text-icon shrink-0" />
+                                <span className="text-caption-1 text-ink-medium truncate max-w-48">
+                                    {otp.reveal.user.email}
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Clock size={14} className="text-icon shrink-0" />
+                                <span className="text-caption-1 text-ink-medium">
+                                    {formatDate(otp.reveal.revealedAt)}
+                                </span>
+                            </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                            <Mail size={14} className="text-slate-400 shrink-0" />
-                            <span className="text-slate-500 text-[11px] font-medium truncate max-w-37.5">
-                                {otp.reveal.user.email}
-                            </span>
+                    )}
+
+                    {/* Kode & pesan sudah dihapus oleh job retensi konten */}
+                    {otp.contentPurgedAt && (
+                        <div
+                            className="flex items-center gap-1.5 pt-1.5 border-t border-line-medium text-caption-1 text-ink-medium"
+                            title={t("otpHistory.status.contentPurgedHint", "The OTP code and message were deleted under the retention policy.")}
+                        >
+                            <Archive size={12} className="text-icon shrink-0" />
+                            {t("otpHistory.status.contentPurged", { date: formatDate(otp.contentPurgedAt) })}
                         </div>
-                        <div className="flex items-center gap-2 mt-1 pt-1 border-t border-slate-100">
-                            <Clock size={12} className="text-emerald-600 shrink-0" />
-                            <span className="text-emerald-700 text-[11px] font-medium">
-                                {formatDate(otp.reveal.revealedAt)}
-                            </span>
-                        </div>
-                    </div>
-                ) : (
-                    <span className="text-slate-300 font-medium">-</span>
-                )
+                    )}
+                </div>
             )
         }
     ];
 
+    // Navigasi paginasi di footer kartu (hanya tampil jika lebih dari satu halaman)
+    const paginationFooter = !isLoading && totalPages > 1 ? (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span className="text-body-2 text-ink-medium">
+                {t("otpHistory.pagination.showingPage", "Showing page")} <span className="text-subtitle-2 text-ink">{page}</span> {t("otpHistory.pagination.of", "of")} <span className="text-subtitle-2 text-ink">{totalPages}</span>
+            </span>
+            <BluePagination current={page} totalPages={totalPages} onChange={setPage} />
+        </div>
+    ) : null;
+
     return (
         <div className="space-y-6 max-w-full overflow-x-hidden p-1">
-            
+
             {/* Bagian Judul dan Deskripsi Halaman */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <div className="flex items-center gap-2">
-                        <div className="p-2 bg-emerald-100 text-emerald-600 rounded-xl">
-                            <KeyRound size={20} />
-                        </div>
-                        <h1 className="text-2xl font-bold text-slate-800 tracking-tight">
-                            {t("otpHistory.title", "OTP History")}
-                        </h1>
-                    </div>
-                    <p className="mt-1.5 text-sm text-slate-500">
-                        {t("otpHistory.subtitle", "History of received OTPs and reveal activities.")}
-                    </p>
-                </div>
+            <div>
+                <h1 className="text-headline-3 text-ink">
+                    {t("otpHistory.title", "OTP History")}
+                </h1>
+                <p className="mt-1 text-body-2 text-ink-medium">
+                    {t("otpHistory.subtitle", "History of received OTPs and reveal activities.")}
+                </p>
             </div>
 
             {/* Kartu Utama Berisi Tabel Data */}
-            <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
-                
-                {/* Bilah Alat (Toolbar): Informasi Jumlah Data, Tombol Filter, dan Pencarian */}
-                <div className="p-5 border-b border-gray-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-50/50">
-                    <div className="flex items-center gap-3">
+            <BlueCard footer={paginationFooter}>
+
+                {/* Bilah Alat (Toolbar) */}
+                <div className="space-y-4 mb-4">
+
+                    {/* Baris atas: informasi jumlah data dan pagination */}
+                    <div className="flex flex-wrap items-center justify-between gap-4">
                         <div>
-                            <h2 className="text-base font-bold text-slate-800 leading-tight">
+                            <h2 className="text-title-2 text-ink">
                                 {t("otpHistory.dataRecords", "Data Records")}
                             </h2>
-                            <p className="text-xs font-medium text-slate-500 mt-0.5">
+                            <p className="mt-0.5 text-caption-1 text-ink-medium">
                                 {totalItems} {t("otpHistory.totalEntries", "total entries")}
                             </p>
                         </div>
+
+                        {/* Kanan: salinan pagination footer (agar bisa pindah halaman tanpa scroll ke bawah) dan tombol Ekspor Excel */}
+                        <div className="flex flex-wrap items-center justify-end gap-3">
+                            {!isLoading && totalPages > 1 && (
+                                <BluePagination current={page} totalPages={totalPages} onChange={setPage} />
+                            )}
+
+                            {/* Pemisah antara navigasi data dan aksi ekspor */}
+                            {!isLoading && totalPages > 1 && (
+                                <span aria-hidden="true" className="w-px h-6 bg-line-medium" />
+                            )}
+
+                            {/* Tombol Ekspor Excel: mengikuti pencarian, status konten, filter, dan urutan yang aktif */}
+                            <BlueButton
+                                size="sm"
+                                prominence="secondary"
+                                loading={isExporting}
+                                disabled={isLoading || totalItems === 0}
+                                onClick={handleExportExcel}
+                                icon={<FileSpreadsheet size={16} />}
+                                title={t("otpExport.historyButtonTooltip", "Download the full OTP history matching the current filters as an Excel file (without OTP codes or messages)")}
+                                aria-label={t("otpExport.button", "Export Excel")}
+                            >
+                                <span className="hidden sm:inline">
+                                    {isExporting ? t("otpExport.exporting", "Exporting...") : t("otpExport.button", "Export Excel")}
+                                </span>
+                            </BlueButton>
+                        </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-                        {/* Tombol Pemanggil Modal Filter */}
-                        <button
-                            type="button"
-                            onClick={() => setIsFilterOpen(true)}
-                            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl transition-all border text-sm font-semibold shadow-sm ${
-                                isFilterActive
-                                    ? "bg-emerald-50 text-emerald-600 border-emerald-200"
-                                    : "bg-white text-slate-700 hover:text-emerald-600 hover:bg-emerald-50 border-gray-200 hover:border-emerald-200"
-                            }`}
-                            title={t("otpHistory.filterTitle", "Filter Records")}
-                        >
-                            <Filter size={16} className={isFilterActive ? "text-emerald-600" : "text-slate-400"} />
-                            <span className="hidden sm:inline">{t("otpHistory.filter", "Filter")}</span>
-                            {isFilterActive && (
-                                <span className="flex items-center justify-center w-4 h-4 ml-1 text-[10px] text-white bg-emerald-500 rounded-full">
-                                    !
-                                </span>
-                            )}
-                        </button>
-
-                        {/* Input Pencarian */}
-                        <div className="relative flex-1 sm:flex-none sm:w-96 lg:w-100">
-                            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                            <input
+                    {/* Baris bawah: pencarian & status konten di kiri; filter di kanan */}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                            <BlueTextField
                                 type="text"
+                                fieldSize="sm"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder={t("otpHistory.searchPlaceholder", "Search by store, sender, user name, or user email...")}
-                                className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 shadow-sm transition-all"
+                                leadingIcon={<Search size={16} />}
+                                className="w-full sm:w-96 lg:w-100"
                             />
+
+                            {/* Pilihan status konten: aktif (bawaan), diarsipkan, atau semua */}
+                            <OTPContentStatusFilter value={contentStatus} onChange={handleContentStatusChange} />
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            {/* Tombol Pemanggil Modal Filter */}
+                            <BlueButton
+                                size="sm"
+                                prominence="secondary"
+                                icon={<Filter size={16} />}
+                                onClick={() => setIsFilterOpen(true)}
+                                title={t("otpHistory.filterTitle", "Filter Records")}
+                            >
+                                <span className="hidden sm:inline">{t("otpHistory.filter", "Filter")}</span>
+                                {/* Indikator bahwa ada filter yang sedang aktif */}
+                                {isFilterActive && (
+                                    <span className="flex items-center justify-center w-4 h-4 rounded-full bg-brand text-caption-2 text-ink-inverted">
+                                        !
+                                    </span>
+                                )}
+                            </BlueButton>
                         </div>
                     </div>
                 </div>
 
                 {/* Konten Tabel Dinamis */}
-                <div className="overflow-x-auto">
-                    <table className="w-full text-sm text-left">
+                <div className="blue-table-wrap">
+                    <table className="blue-table">
                         {/* Judul Kolom (Header) */}
-                        <thead className="bg-slate-50/80 border-b border-gray-100 text-slate-500 select-none">
+                        <thead className="select-none">
                             <tr>
                                 {columns.map((col, idx) => {
                                     const isSortable = Boolean(col.sortKey);
                                     const isCurrentSort = sortBy === col.sortKey;
 
                                     return (
-                                        <th 
-                                            key={idx} 
-                                            onClick={() => isSortable && handleSort(col.sortKey as SortColumn)}
-                                            className={`px-6 py-4 text-xs font-bold uppercase tracking-wider whitespace-nowrap ${isSortable ? "cursor-pointer hover:text-slate-700 transition-colors group" : ""}`}
+                                        <th
+                                            key={idx}
+                                            aria-sort={isCurrentSort ? (sortOrder === "asc" ? "ascending" : "descending") : undefined}
                                         >
-                                            <div className="inline-flex items-center gap-1.5">
-                                                <span>{col.header}</span>
-                                                {isSortable && (
-                                                    <span className="text-gray-400">
-                                                        {isCurrentSort ? (
-                                                            sortOrder === "asc" ? <ArrowUp size={14} className="text-emerald-600" /> : <ArrowDown size={14} className="text-emerald-600" />
-                                                        ) : (
-                                                            <ArrowUpDown size={14} className="opacity-50 group-hover:opacity-100 transition-opacity" />
-                                                        )}
-                                                    </span>
-                                                )}
-                                            </div>
+                                            {isSortable ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleSort(col.sortKey as SortColumn)}
+                                                    className={cx("blue-table__sort", isCurrentSort && "blue-table__sort--active")}
+                                                >
+                                                    <span>{col.header}</span>
+                                                    {isCurrentSort ? (
+                                                        sortOrder === "asc" ? <ArrowUp size={14} /> : <ArrowDown size={14} />
+                                                    ) : (
+                                                        <ArrowUpDown size={14} className="opacity-50" />
+                                                    )}
+                                                </button>
+                                            ) : (
+                                                col.header
+                                            )}
                                         </th>
                                     );
                                 })}
@@ -385,14 +534,14 @@ export default function OTPHistory() {
                         </thead>
 
                         {/* Baris Data (Body) */}
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody>
                             {isLoading ? (
                                 // Tampilan saat data sedang diambil
                                 <tr>
-                                    <td colSpan={columns.length} className="py-24 text-center">
-                                        <div className="flex flex-col items-center gap-3">
-                                            <Loader2 size={32} className="animate-spin text-emerald-500" />
-                                            <span className="text-sm font-medium text-slate-500">
+                                    <td colSpan={columns.length}>
+                                        <div className="flex flex-col items-center gap-3 py-20">
+                                            <BlueSpinner size="lg" />
+                                            <span className="text-body-2 text-ink-medium">
                                                 {t("otpHistory.loading", "Fetching OTP records...")}
                                             </span>
                                         </div>
@@ -401,21 +550,32 @@ export default function OTPHistory() {
                             ) : otpHistories.length === 0 ? (
                                 // Tampilan saat tidak ada data yang cocok
                                 <tr>
-                                    <td colSpan={columns.length} className="py-24 text-center">
-                                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-50 mb-3">
-                                            <KeyRound size={28} className="text-slate-300" />
-                                        </div>
-                                        <p className="text-sm font-medium text-slate-500">
-                                            {t("otpHistory.empty", "No OTP history found matching your criteria.")}
-                                        </p>
+                                    <td colSpan={columns.length}>
+                                        <BlueEmptyState
+                                            icon={<KeyRound size={28} />}
+                                            title={t("otpHistory.empty", "No OTP history found matching your criteria.")}
+                                        />
                                     </td>
                                 </tr>
                             ) : (
                                 // Tampilan baris data OTP
                                 otpHistories.map((otp) => (
-                                    <tr key={otp.id} className="hover:bg-slate-50/80 transition-colors group">
+                                    // Klik (atau Enter) pada baris untuk membuka detail OTP
+                                    <tr
+                                        key={otp.id}
+                                        tabIndex={0}
+                                        onClick={() => setSelectedOtp(otp)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter" || e.key === " ") {
+                                                e.preventDefault();
+                                                setSelectedOtp(otp);
+                                            }
+                                        }}
+                                        title={t("otpDetail.openHint", "View OTP details")}
+                                        className="cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-info"
+                                    >
                                         {columns.map((col, idx) => (
-                                            <td key={idx} className="px-6 py-4 whitespace-nowrap">
+                                            <td key={idx} className="whitespace-nowrap">
                                                 {col.accessor(otp)}
                                             </td>
                                         ))}
@@ -425,34 +585,24 @@ export default function OTPHistory() {
                         </tbody>
                     </table>
                 </div>
+            </BlueCard>
 
-                {/* Navigasi Paginasi Bagian Bawah */}
-                {!isLoading && totalPages > 1 && (
-                    <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-slate-50/50">
-                        <span className="text-sm font-medium text-slate-500">
-                            {t("otpHistory.pagination.showingPage", "Showing page")} <span className="font-bold text-slate-800">{page}</span> {t("otpHistory.pagination.of", "of")} <span className="font-bold text-slate-800">{totalPages}</span>
-                        </span>
-                        <div className="flex items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={() => setPage((p) => Math.max(p - 1, 1))}
-                                disabled={page === 1}
-                                className="p-2 rounded-lg border border-gray-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm"
-                            >
-                                <ChevronLeft size={18} />
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
-                                disabled={page === totalPages}
-                                className="p-2 rounded-lg border border-gray-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm"
-                            >
-                                <ChevronRight size={18} />
-                            </button>
-                        </div>
-                    </div>
-                )}
-            </section>
+            {/* Modal detail OTP (dibuka dengan klik baris tabel) */}
+            <OTPDetailModal
+                isOpen={selectedOtp !== null}
+                onClose={() => setSelectedOtp(null)}
+                otp={selectedOtp && {
+                    storeName: selectedOtp.store?.name ?? null,
+                    storePhoneNumber: selectedOtp.store?.phoneNumber ?? null,
+                    receivedDate: selectedOtp.receivedDate,
+                    receivedVia: selectedOtp.receivedVia,
+                    senderName: selectedOtp.sender?.name ?? null,
+                    type: selectedOtp.type,
+                    isRevealed: selectedOtp.isRevealed,
+                    reveal: selectedOtp.reveal,
+                    notifications: selectedOtp.notifications ?? [],
+                }}
+            />
 
             {/* Komponen Modal untuk Pengaturan Filter Tambahan */}
             <FilterModal

@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import Modal from "./Modal";
 import { useTranslation } from "react-i18next";
-import type { FilterField } from "../types/Helper"; 
+import type { FilterField } from "../types/Helper";
+import { BlueButton, BlueSelect, BlueTextField } from "./blue";
 
 interface FilterModalProps {
   /** Status visibilitas modal */
@@ -81,37 +82,33 @@ export default function FilterModal({
         {/* Render Form Field secara Dinamis Berdasarkan Konfigurasi Fields */}
         {fields.map((field) => (
           <div key={field.id}>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              {field.label}
-            </label>
-
             {/* Render Input Tipe Text */}
             {field.type === "text" && (
-              <input
+              <BlueTextField
                 type="text"
+                label={field.label}
                 value={localFilters[field.id] || ""}
                 onChange={(e) => handleChange(field.id, e.target.value)}
                 placeholder={field.placeholder}
-                className="w-full border border-gray-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm"
               />
             )}
 
             {/* Render Input Tipe Date */}
             {field.type === "date" && (
-              <input
+              <BlueTextField
                 type="date"
+                label={field.label}
                 value={localFilters[field.id] || ""}
                 onChange={(e) => handleChange(field.id, e.target.value)}
-                className="w-full border border-gray-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm"
               />
             )}
 
             {/* Render Input Tipe Select (Dropdown) */}
             {field.type === "select" && (
-              <select
+              <BlueSelect
+                label={field.label}
                 value={localFilters[field.id] || ""}
                 onChange={(e) => handleChange(field.id, e.target.value)}
-                className="w-full border border-gray-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-white"
               >
                 <option value="">{t("filterModal.allPrefix", "Semua")} {field.label}</option>
                 {field.options?.map((opt) => (
@@ -119,35 +116,31 @@ export default function FilterModal({
                     {opt.label}
                   </option>
                 ))}
-              </select>
+              </BlueSelect>
             )}
           </div>
         ))}
 
         {/* Tombol Aksi Bawah (Reset, Batal, & Terapkan) */}
-        <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-100">
-          <button
-            type="button"
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <BlueButton
+            prominence="tertiary"
+            color="danger"
             onClick={handleReset}
-            className="px-4 py-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors font-medium text-sm"
           >
             {t("filterModal.reset", "Reset Filter")}
-          </button>
-          
+          </BlueButton>
+
           <div className="flex gap-2">
-            <button
-              type="button"
+            <BlueButton
+              prominence="secondary"
               onClick={onClose}
-              className="px-4 py-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors font-medium text-sm"
             >
               {t("common.cancel", "Batal")}
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors font-medium text-sm"
-            >
+            </BlueButton>
+            <BlueButton type="submit">
               {t("filterModal.apply", "Terapkan")}
-            </button>
+            </BlueButton>
           </div>
         </div>
 

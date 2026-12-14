@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Outlet, useLocation, useOutletContext } from 'react-router-dom';
 import { Search, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { LayoutContextType } from './MainLayout'; 
+import { BlueButton, BlueTextField } from '../components/blue';
+import type { LayoutContextType } from './MainLayout';
 
 /**
  * Tipe data untuk context yang dibagikan oleh ManageLayout ke komponen halaman manajemen turunan.
@@ -45,6 +46,13 @@ export default function ManageLayout() {
     ? "device"
     : "store";
 
+  // Judul halaman mengikuti label menu sidebar untuk entitas yang aktif
+  const pageTitleKey = isUsersPage
+    ? "sidebar.manageUsers"
+    : isDevicesPage
+    ? "sidebar.manageDevices"
+    : "sidebar.manageStores";
+
   /**
    * Mereset query pencarian menjadi kosong setiap kali rute URL berubah.
    */
@@ -53,45 +61,45 @@ export default function ManageLayout() {
   }, [location.pathname]);
 
   return (
-    <div className="space-y-6">
-      
-      {/* Search & Action Bar Header Section */}
-      <div className="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-        
-        {/* Kotak Search Bar */}
-        <div className="flex items-center gap-3 flex-1 max-w-lg">
-          <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-            <input 
-              type="text" 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t(`manageLayout.search_${entityKey}`, { defaultValue: `Search ${entityKey}s...` })} 
-              className="pl-10 pr-4 py-2 w-full border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-shadow text-sm"
-            />
-          </div>
+    <div className="space-y-4">
+
+      {/* Judul Halaman */}
+      <h1 className="text-headline-3 text-ink">{t(pageTitleKey)}</h1>
+
+      <div className="blue-card min-h-125">
+
+        {/* Search & Action Bar Header Section */}
+        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-line-medium">
+
+          {/* Kotak Search Bar */}
+          <BlueTextField
+            type="text"
+            variant="outline"
+            fieldSize="sm"
+            className="flex-1 max-w-lg"
+            leadingIcon={<Search size={18} />}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={t(`manageLayout.search_${entityKey}`, { defaultValue: `Search ${entityKey}s...` })}
+          />
+
+          {/* Tombol Modal Tambah Entitas Baru */}
+          <BlueButton size="sm" icon={<Plus size={18} />} onClick={() => setIsAddModalOpen(true)}>
+            {t(`manageLayout.add_${entityKey}`, { defaultValue: `Add ${entityKey}` })}
+          </BlueButton>
+
         </div>
 
-        {/* Tombol Modal Tambah Entitas Baru */}
-        <button 
-          type="button"
-          onClick={() => setIsAddModalOpen(true)}
-          className="flex items-center gap-2 bg-emerald-500 text-white px-4 py-2 rounded-lg hover:bg-emerald-600 transition-colors font-semibold shadow-sm ml-4 text-sm shrink-0"
-        >
-          <Plus size={20} />
-          <span>{t(`manageLayout.add_${entityKey}`, { defaultValue: `Add ${entityKey}` })}</span>
-        </button>
-        
-      </div>
-
-      {/* Konten Utama (Komponen ManageUsers atau ManageStores via Outlet) */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 min-h-125">
+        {/* Konten Utama (Komponen ManageUsers, ManageStores, atau ManageDevices via Outlet) */}
+        <div className="p-6">
         <Outlet context={{ 
           isAddModalOpen, 
           setIsAddModalOpen, 
           searchQuery, 
-          showFeedbackModal: parentContext?.showFeedbackModal 
+          showFeedbackModal: parentContext?.showFeedbackModal
         }} />
+        </div>
+
       </div>
 
     </div>

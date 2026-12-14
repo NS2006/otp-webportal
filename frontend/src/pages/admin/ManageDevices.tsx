@@ -7,6 +7,7 @@ import { DeviceService } from "../../services/DeviceService";
 import ManageEntityTable from "../../components/ManageEntityTable";
 import ConfirmationModal from "../../components/ConfirmationModal";
 import Modal from "../../components/Modal";
+import { BlueBanner, BlueButton } from "../../components/blue";
 import type { Device } from "../../types/Model";
 import type { LayoutContextType } from "../../layouts/MainLayout";
 import type { ManageContextType } from "../../layouts/ManageLayout";
@@ -230,7 +231,7 @@ export default function ManageDevices() {
                         ),
                         sortKey: "id",
                         accessor: (device) => (
-                            <span className="font-medium text-slate-800">
+                            <span className="text-subtitle-2 text-ink">
                                 {device.id}
                             </span>
                         ),
@@ -238,25 +239,27 @@ export default function ManageDevices() {
                 ]}
                 renderActions={(device) => (
                     <div className="flex items-center justify-end gap-2">
-                        <button
+                        {/* Aksi baris: tombol hapus tertiary berwarna danger */}
+                        <BlueButton
+                            size="xs"
+                            prominence="tertiary"
+                            color="danger"
+                            icon={<Trash2 size={14} />}
                             onClick={() =>
                                 setDeviceToDelete(device)
                             }
-                            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-red-50 text-red-600 border border-slate-200 hover:border-red-200 rounded-lg text-xs font-medium transition-all shadow-sm"
                             title={t(
                                 "manageDevices.actions.delete",
                                 "Delete Device"
                             )}
                         >
-                            <Trash2 size={14} />
-
                             <span className="hidden xl:inline">
                                 {t(
                                     "manageDevices.actions.deleteLabel",
                                     "Delete"
                                 )}
                             </span>
-                        </button>
+                        </BlueButton>
                     </div>
                 )}
             />
@@ -275,22 +278,19 @@ export default function ManageDevices() {
                     maxWidth="max-w-4xl"
                 >
                     <div className="space-y-4">
-                        {/* Warning */}
-                        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
-                            <p className="text-sm font-semibold text-amber-800">
-                                {t(
-                                    "manageDevices.privateKey.warningTitle",
-                                    "Save this private key!"
-                                )}
-                            </p>
-
-                            <p className="mt-1 text-xs leading-relaxed text-amber-700">
-                                {t(
-                                    "manageDevices.privateKey.warningMessage",
-                                    "This private key will only be shown once. If you close this window without saving it, the private key cannot be recovered."
-                                )}
-                            </p>
-                        </div>
+                        {/* Warning: private key hanya ditampilkan satu kali */}
+                        <BlueBanner
+                            variant="alert"
+                            title={t(
+                                "manageDevices.privateKey.warningTitle",
+                                "Save this private key!"
+                            )}
+                        >
+                            {t(
+                                "manageDevices.privateKey.warningMessage",
+                                "This private key will only be shown once. If you close this window without saving it, the private key cannot be recovered."
+                            )}
+                        </BlueBanner>
 
                         {/* Main Content */}
                         <div className="grid grid-cols-1 gap-6 sm:grid-cols-[320px_1fr]">
@@ -298,20 +298,20 @@ export default function ManageDevices() {
                             <div className="flex flex-col items-center">
                                 {/* Device ID */}
                                 <div className="mb-3 w-full">
-                                    <p className="text-xs font-medium uppercase text-slate-500">
+                                    <p className="text-caption-1 text-ink-medium">
                                         {t(
                                             "manageDevices.privateKey.deviceId",
                                             "Device ID"
                                         )}
                                     </p>
 
-                                    <p className="mt-1 text-sm font-semibold text-slate-800">
+                                    <p className="mt-1 text-subtitle-2 text-ink">
                                         {newDeviceId}
                                     </p>
                                 </div>
 
-                                {/* QR Code */}
-                                <div className="rounded-lg border border-slate-200 bg-white p-2 shadow-sm">
+                                {/* QR Code: tetap hitam di atas putih (warna default) agar mudah dipindai */}
+                                <div className="rounded-lg border border-line bg-surface p-2">
                                     <QRCodeSVG
                                         value={`${newDeviceId}|${privateKey}`}
                                         size={300}
@@ -320,7 +320,7 @@ export default function ManageDevices() {
                                     />
                                 </div>
 
-                                <p className="mt-2 text-center text-[11px] leading-relaxed text-slate-500">
+                                <p className="mt-2 text-center text-caption-1 text-ink-medium">
                                     {t(
                                         "manageDevices.privateKey.scanQr",
                                         "Scan this QR code from the Android device"
@@ -331,7 +331,7 @@ export default function ManageDevices() {
                             {/* Right: Private Key */}
                             <div className="flex min-w-0 flex-col">
                                 <div className="mb-2 flex items-center justify-between gap-2">
-                                    <p className="text-sm font-medium text-slate-700">
+                                    <p className="text-subtitle-2 text-ink">
                                         {t(
                                             "manageDevices.privateKey.privateKey",
                                             "Private Key"
@@ -339,41 +339,40 @@ export default function ManageDevices() {
                                     </p>
 
                                     <div className="flex gap-2">
-                                        <button
-                                            type="button"
+                                        <BlueButton
+                                            size="xs"
+                                            prominence="secondary"
+                                            icon={<Copy size={14} />}
                                             onClick={handleCopyPrivateKey}
-                                            className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
                                         >
-                                            <Copy size={13} />
-
                                             {t(
                                                 "manageDevices.privateKey.copy",
                                                 "Copy"
                                             )}
-                                        </button>
+                                        </BlueButton>
 
-                                        <button
-                                            type="button"
+                                        <BlueButton
+                                            size="xs"
+                                            prominence="secondary"
+                                            icon={<Download size={14} />}
                                             onClick={handleDownloadPrivateKey}
-                                            className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
                                         >
-                                            <Download size={13} />
-
                                             {t(
                                                 "manageDevices.privateKey.download",
                                                 "Download"
                                             )}
-                                        </button>
+                                        </BlueButton>
                                     </div>
                                 </div>
 
+                                {/* Area private key: monospace, read-only, latar abu muda */}
                                 <textarea
                                     readOnly
                                     value={privateKey}
-                                    className="h-[190px] w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-mono text-[10px] leading-relaxed text-slate-700 outline-none"
+                                    className="h-[190px] w-full resize-none rounded-lg border border-line bg-surface-low p-3 font-mono text-caption-2 text-ink-medium outline-none focus-visible:border-info-border"
                                 />
 
-                                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                                <p className="mt-2 text-caption-1 text-ink-medium">
                                     {t(
                                         "manageDevices.privateKey.qrDescription",
                                         "The QR code contains the private key required by this device."
@@ -383,17 +382,16 @@ export default function ManageDevices() {
                         </div>
 
                         {/* Close */}
-                        <div className="flex justify-end border-t border-slate-100 pt-3">
-                            <button
-                                type="button"
+                        <div className="flex justify-end border-t border-line-medium pt-4">
+                            <BlueButton
+                                size="sm"
                                 onClick={handleClosePrivateKeyModal}
-                                className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-700"
                             >
                                 {t(
                                     "manageDevices.privateKey.done",
                                     "I've saved the private key"
                                 )}
-                            </button>
+                            </BlueButton>
                         </div>
                     </div>
                 </Modal>

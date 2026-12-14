@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { Trash2, Eye } from "lucide-react";
+import { Trash2, Eye, ChevronDown } from "lucide-react";
 import { useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { UserService } from "../../services/UserService";
+import { BlueBadge, BlueButton } from "../../components/blue";
 import ManageEntityTable from "../../components/ManageEntityTable";
 import AssignButton from "../../components/AssignButton";
 import ViewResponsibilitiesModal from "../../components/ViewResponsibilitiesModal";
@@ -137,28 +138,31 @@ export default function ManageUsers() {
           { name: "phoneNumber", label: t("manageUsers.form.phoneNumber", "Phone Number"), type: "tel", placeholder: "e.g. 081234567890" },
         ]}
         columns={[
-          { header: t("manageUsers.columns.name", "NAME"), sortKey: "name", accessor: (u: any) => <span className="font-medium text-slate-800">{u.name}</span> },
-          { header: t("manageUsers.columns.email", "EMAIL"), accessor: (u: any) => <span className="text-gray-500">{u.email}</span> },
+          { header: t("manageUsers.columns.name", "NAME"), sortKey: "name", accessor: (u: any) => <span className="text-subtitle-2 text-ink">{u.name}</span> },
+          { header: t("manageUsers.columns.email", "EMAIL"), accessor: (u: any) => <span className="text-ink-medium">{u.email}</span> },
           {
             header: t("manageUsers.columns.role", "ROLE"),
             sortKey: "isAdmin",
             accessor: (u: any) => {
               const isSelf = u.id === currentUserId;
               return (
-                <select
-                  value={u.isAdmin ? "admin" : "user"}
-                  onChange={(e) => handleRoleChange(u, e.target.value === "admin")}
-                  disabled={isSelf}
-                  className={`outline-none px-2.5 py-1 rounded-full text-[10px] uppercase font-bold tracking-wide transition-colors ${isSelf ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-                    } ${u.isAdmin
-                      ? "bg-purple-100 text-purple-700 hover:bg-purple-200"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    }`}
-                  title={isSelf ? t("manageUsers.selfRoleWarning", "Anda tidak dapat merubah role akun sendiri") : t("manageUsers.changeRole", "Ubah Role")}
-                >
-                  <option value="admin" className="bg-white text-slate-800">Admin</option>
-                  <option value="user" className="bg-white text-slate-800">User</option>
-                </select>
+                // Badge role dengan select native transparan di atasnya agar role tetap bisa diubah langsung dari tabel
+                <span className="relative inline-flex rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-info-border">
+                  <BlueBadge color={u.isAdmin ? "blue" : "gray"}>
+                    {u.isAdmin ? "Admin" : "User"}
+                    {!isSelf && <ChevronDown size={12} />}
+                  </BlueBadge>
+                  <select
+                    value={u.isAdmin ? "admin" : "user"}
+                    onChange={(e) => handleRoleChange(u, e.target.value === "admin")}
+                    disabled={isSelf}
+                    className={`absolute inset-0 w-full h-full opacity-0 ${isSelf ? "cursor-not-allowed" : "cursor-pointer"}`}
+                    title={isSelf ? t("manageUsers.selfRoleWarning", "Anda tidak dapat merubah role akun sendiri") : t("manageUsers.changeRole", "Ubah Role")}
+                  >
+                    <option value="admin">Admin</option>
+                    <option value="user">User</option>
+                  </select>
+                </span>
               );
             }
           },
@@ -168,20 +172,23 @@ export default function ManageUsers() {
             accessor: (u: any) => {
               const isSelf = u.id === currentUserId;
               return (
-                <select
-                  value={u.isActive ? "active" : "inactive"}
-                  onChange={(e) => handleStatusChange(u, e.target.value === "active")}
-                  disabled={isSelf}
-                  className={`outline-none px-2.5 py-1 rounded-full text-[10px] uppercase font-bold tracking-wide transition-colors ${isSelf ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-                    } ${u.isActive
-                      ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
-                      : "bg-red-100 text-red-700 hover:bg-red-200"
-                    }`}
-                  title={isSelf ? t("manageUsers.selfStatusWarning", "Anda tidak dapat menonaktifkan akun sendiri") : t("manageUsers.changeStatus", "Ubah Status")}
-                >
-                  <option value="active" className="bg-white text-slate-800">{t("manageUsers.active", "Active")}</option>
-                  <option value="inactive" className="bg-white text-slate-800">{t("manageUsers.inactive", "Inactive")}</option>
-                </select>
+                // Badge status (dengan titik) dan select native transparan untuk mengubah status aktif / non-aktif
+                <span className="relative inline-flex rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-info-border">
+                  <BlueBadge color={u.isActive ? "green" : "gray"} dot>
+                    {u.isActive ? t("manageUsers.active", "Active") : t("manageUsers.inactive", "Inactive")}
+                    {!isSelf && <ChevronDown size={12} />}
+                  </BlueBadge>
+                  <select
+                    value={u.isActive ? "active" : "inactive"}
+                    onChange={(e) => handleStatusChange(u, e.target.value === "active")}
+                    disabled={isSelf}
+                    className={`absolute inset-0 w-full h-full opacity-0 ${isSelf ? "cursor-not-allowed" : "cursor-pointer"}`}
+                    title={isSelf ? t("manageUsers.selfStatusWarning", "Anda tidak dapat menonaktifkan akun sendiri") : t("manageUsers.changeStatus", "Ubah Status")}
+                  >
+                    <option value="active">{t("manageUsers.active", "Active")}</option>
+                    <option value="inactive">{t("manageUsers.inactive", "Inactive")}</option>
+                  </select>
+                </span>
               );
             }
           },
@@ -191,16 +198,17 @@ export default function ManageUsers() {
 
           return (
             <div className="flex items-center justify-end gap-2">
-              
+
               {/* Tombol Modal Lihat Detail Store yang Ditugaskan */}
-              <button
+              <BlueButton
+                prominence="tertiary"
+                size="xs"
+                icon={<Eye size={14} />}
                 onClick={() => setSelectedUserForView(user)}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 rounded-lg text-xs font-medium transition-all shadow-sm"
                 title={t("manageUsers.actions.viewDetail", "View Assigned Stores")}
               >
-                <Eye size={14} className="text-blue-500" />
                 <span className="hidden xl:inline">{t("manageUsers.actions.detail", "Detail")}</span>
-              </button>
+              </BlueButton>
 
               {/* Tombol Assign Store ke User Terkait */}
               <AssignButton
@@ -211,18 +219,17 @@ export default function ManageUsers() {
               />
 
               {/* Tombol Modal Hapus User (Dinonaktifkan Jika Akun Sendiri) */}
-              <button
+              <BlueButton
+                prominence="tertiary"
+                color="danger"
+                size="xs"
+                icon={<Trash2 size={14} />}
                 onClick={() => setUserToDelete(user)}
                 disabled={isSelf}
-                className={`flex items-center gap-1.5 px-3 py-1.5 border rounded-lg text-xs font-medium transition-all shadow-sm ${isSelf
-                    ? "bg-gray-50 text-gray-400 border-gray-200 opacity-50 cursor-not-allowed!"
-                    : "bg-white hover:bg-red-50 text-red-600 border-slate-200 hover:border-red-200"
-                  }`}
                 title={isSelf ? t("manageUsers.selfDeleteWarning", "Tidak dapat menghapus akun sendiri") : t("manageUsers.actions.delete", "Delete User")}
               >
-                <Trash2 size={14} />
                 <span className="hidden xl:inline">{t("manageUsers.actions.deleteLabel", "Hapus")}</span>
-              </button>
+              </BlueButton>
             </div>
           );
         }}

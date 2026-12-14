@@ -1,0 +1,69 @@
+{
+  // Ctrl+Shift+B (Run Build Task) starts "dev: backend + frontend": XAMPP MySQL (if not already up),
+  // then both dev servers side by side.
+  // Stop the servers with the trash icon on each terminal, or "Tasks: Terminate Task".
+  // MySQL keeps running in the background; stop it with "Tasks: Run Task" > "database: stop mysql"
+  // or the XAMPP Control Panel.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev: backend + frontend",
+      "dependsOn": ["backend: dev", "frontend: dev"],
+      "dependsOrder": "parallel",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "database: start mysql",
+      "detail": "Starts XAMPP MySQL (MariaDB) on port 3306 in the background, unless it is already running",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$listening = { Get-NetTCPConnection -LocalPort 3306 -State Listen -ErrorAction SilentlyContinue }; if (& $listening) { 'MySQL already running on port 3306'; exit 0 }; Start-Process -FilePath 'C:\\xampp\\mysql\\bin\\mysqld.exe' -ArgumentList '--defaults-file=C:\\xampp\\mysql\\bin\\my.ini','--standalone' -WindowStyle Hidden; $deadline = (Get-Date).AddSeconds(30); while (-not (& $listening)) { if ((Get-Date) -gt $deadline) { 'MySQL did not start within 30s, see C:\\xampp\\mysql\\data\\mysql_error.log'; exit 1 }; Start-Sleep -Milliseconds 500 }; 'MySQL started on port 3306'"
+      ],
+      "presentation": { "reveal": "silent", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "database: stop mysql",
+      "detail": "Cleanly shuts down XAMPP MySQL (root, no password)",
+      "type": "process",
+      "command": "C:\\xampp\\mysql\\bin\\mysqladmin.exe",
+      "args": ["-u", "root", "shutdown"],
+      "presentation": { "reveal": "silent", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "backend: dev",
+      "dependsOn": "database: start mysql",
+      "type": "npm",
+      "script": "dev",
+      "path": "backend",
+      "detail": "Express API + ingest on http://localhost:3000 (tsx watch, restarts on change)",
+      "isBackground": true,
+      "presentation": { "group": "dev", "panel": "dedicated", "reveal": "always", "clear": true },
+      // Tells VS Code when the server is up, so the combined task does not wait forever.
+      "problemMatcher": {
+        "owner": "otp-backend",
+        "pattern": { "regexp": "^\\b\\B$" },
+        "background": { "activeBegins": true, "beginsPattern": "Restarting\\.\\.\\.", "endsPattern": "Server URL :" }
+      }
+    },
+    {
+      "label": "frontend: dev",
+      "type": "npm",
+      "script": "dev",
+      "path": "frontend",
+      "detail": "Vite on http://localhost:5173 (calls the API at VITE_SERVER_BACKEND_URL)",
+      "isBackground": true,
+      "presentation": { "group": "dev", "panel": "dedicated", "reveal": "always", "clear": true },
+      "problemMatcher": {
+        "owner": "otp-frontend",
+        "pattern": { "regexp": "^\\b\\B$" },
+        "background": { "activeBegins": true, "beginsPattern": "^> vite", "endsPattern": "ready in" }
+      }
+    }
+  ]
+}

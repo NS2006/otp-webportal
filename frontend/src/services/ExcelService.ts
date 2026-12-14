@@ -7,6 +7,11 @@ export type ParsedExcelData = {
   responsibilities: Array<{ userEmail: string; storeNames: string[] }>;
 };
 
+// Data contoh bawaan template download (baris 3 & kolom D-F di sheet pertama).
+// Harus sama dengan isi public/templates/template-matrix-otp-phone-number.xlsx
+const TEMPLATE_EXAMPLE_EMAILS = ["example.user@example.com"];
+const TEMPLATE_EXAMPLE_STORES = ["Example Store A", "Example Store B", "Example Store C"];
+
 export const ExcelService = {
   // Baca dan Validasi Excel Matrix
   parseAndValidate: async (file: File): Promise<ParsedExcelData> => {
@@ -99,6 +104,19 @@ export const ExcelService = {
                 storeNames: assignedStores,
               });
             }
+          }
+
+          // Tolak file yang masih memuat data contoh template agar tidak ikut tersimpan ke database
+          const hasExampleData =
+            users.some((u) => TEMPLATE_EXAMPLE_EMAILS.includes(u.email.toLowerCase())) ||
+            stores.some((st) => TEMPLATE_EXAMPLE_STORES.includes(String(st.name).trim()));
+          if (hasExampleData) {
+            throw new Error("File masih berisi data contoh dari template (Example User / Example Store). Ganti atau hapus data contoh tersebut sebelum upload.");
+          }
+
+          // Tolak file tanpa data (misalnya template yang belum diisi) agar tidak muncul notifikasi sukses palsu
+          if (users.length === 0 && stores.length === 0) {
+            throw new Error("File Excel belum berisi data store maupun user. Isi template terlebih dahulu.");
           }
 
           resolve({ users, stores, responsibilities });

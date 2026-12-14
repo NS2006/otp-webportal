@@ -52,7 +52,9 @@
       "successTitle": "Berhasil!",
       "revealSuccess": "OTP berhasil ditampilkan.",
       "errorTitle": "Gagal!",
-      "revealError": "Gagal menampilkan OTP."
+      "revealError": "Gagal menampilkan OTP.",
+      "contentExpiredTitle": "Konten kedaluwarsa",
+      "contentExpired": "Kode dan pesan OTP ini sudah dihapus sesuai masa retensi."
     },
     "filterFields": {
       "receivedVia": "Saluran / Melalui",
@@ -62,12 +64,118 @@
     },
     "card": {
       "from": "Dari",
-      "via": "Melalui"
+      "via": "Melalui",
+      "archived": "Diarsipkan",
+      "noEmailRecord": "Tidak ada catatan email",
+      "emailedTo": "Email dikirim ke",
+      "moreRecipients": "+{{count}} lainnya",
+      "contentExpiredTitle": "Konten kedaluwarsa",
+      "contentExpiredOn": "Kode dan pesan OTP telah dihapus pada {{date}} sesuai masa retensi. Hanya detail penerimaan yang disimpan.",
+      "contentExpired": "Kode dan pesan OTP telah dihapus sesuai masa retensi. Hanya detail penerimaan yang disimpan.",
+      "revealedBy": "Ditampilkan oleh {{name}} pada {{date}}",
+      "neverRevealed": "Belum pernah ditampilkan"
     },
     "filterOptions": {
       "code": "Kode Angka",
       "link": "Tautan"
+    },
+    "contentStatus": {
+      "label": "Status konten",
+      "hint": "OTP yang diarsipkan tetap tersimpan sebagai riwayat, tetapi kode dan pesannya sudah dihapus.",
+      "active": "Aktif",
+      "archived": "Diarsipkan",
+      "all": "Semua"
     }
+  },
+  "otpExport": {
+    "button": "Ekspor Excel",
+    "buttonTooltip": "Unduh semua OTP yang sesuai dengan filter saat ini sebagai file Excel",
+    "exporting": "Mengekspor...",
+    "fileName": "Log-OTP",
+    "sheets": {
+      "otps": "Log OTP",
+      "emails": "Notifikasi Email",
+      "history": "Riwayat OTP"
+    },
+    "subtitle": {
+      "exportedBy": "Diekspor oleh {{name}}",
+      "count": "{{count}} OTP",
+      "truncated": "{{count}} dari {{total}} OTP pertama (persempit filter untuk mengekspor sisanya)",
+      "contentStatus": "Konten: {{value}}",
+      "search": "Pencarian: \"{{value}}\"",
+      "channel": "Saluran: {{value}}",
+      "type": "Tipe: {{value}}",
+      "dateRange": "Diterima: {{from}} s.d. {{to}}",
+      "emails": "{{total}} email, {{sent}} terkirim, {{failed}} gagal",
+      "emailsHint": "Klik No. OTP untuk melompat ke OTP tersebut di \"{{sheet}}\"",
+      "noContent": "Tanpa kode & pesan OTP",
+      "revealRange": "Ditampilkan: {{from}} s.d. {{to}}",
+      "sortBy": "Urutan: {{column}} ({{order}})"
+    },
+    "groups": {
+      "receipt": "Penerimaan",
+      "content": "Konten",
+      "reveal": "Reveal",
+      "codeMessage": "Kode & Pesan",
+      "email": "Notifikasi Email",
+      "otp": "OTP",
+      "recipient": "Penerima Email"
+    },
+    "columns": {
+      "no": "No.",
+      "receivedAt": "Waktu Diterima",
+      "store": "Toko",
+      "receivingNumber": "Nomor Penerima",
+      "sender": "Pengirim",
+      "channel": "Saluran",
+      "type": "Tipe OTP",
+      "contentStatus": "Status Konten",
+      "contentDeletedAt": "Konten Dihapus Pada",
+      "revealStatus": "Status Reveal",
+      "revealedBy": "Ditampilkan Oleh",
+      "revealedByEmail": "Ditampilkan Oleh (Email)",
+      "revealedAt": "Waktu Ditampilkan",
+      "code": "Kode / Tautan OTP",
+      "message": "Pesan Asli",
+      "emailsSent": "Email Terkirim",
+      "emailsFailed": "Email Gagal",
+      "sentTo": "Email Dikirim Ke",
+      "failedTo": "Email Gagal Ke",
+      "otpNo": "No. OTP",
+      "recipientName": "Nama Penerima",
+      "recipientEmail": "Email Penerima",
+      "emailStatus": "Status Email",
+      "sentAt": "Waktu Kirim",
+      "failureReason": "Alasan Gagal"
+    },
+    "values": {
+      "active": "Aktif",
+      "archived": "Diarsipkan",
+      "all": "Semua",
+      "revealed": "Ditampilkan",
+      "hidden": "Tersembunyi",
+      "codeHidden": "[Disembunyikan - belum ditampilkan]",
+      "contentDeleted": "[Dihapus - masa retensi]",
+      "numericCode": "Kode Angka",
+      "link": "Tautan",
+      "sent": "Terkirim",
+      "failed": "Gagal",
+      "latestFirst": "Terbaru dulu",
+      "oldestFirst": "Terlama dulu",
+      "aToZ": "A-Z",
+      "zToA": "Z-A"
+    },
+    "feedback": {
+      "successTitle": "Ekspor selesai",
+      "success": "{{count}} OTP berhasil diekspor ke Excel.",
+      "truncated": "{{count}} dari {{total}} OTP pertama berhasil diekspor. Persempit filter untuk mengekspor sisanya.",
+      "emptyTitle": "Tidak ada data untuk diekspor",
+      "empty": "Tidak ada OTP yang sesuai dengan filter saat ini.",
+      "errorTitle": "Ekspor gagal",
+      "error": "File Excel gagal dibuat. Silakan coba lagi."
+    },
+    "historyButtonTooltip": "Unduh seluruh riwayat OTP yang sesuai dengan filter saat ini sebagai file Excel (tanpa kode & pesan OTP)",
+    "historyFileName": "Riwayat-OTP"
   },
   "manageUsers": {
     "entityTitle": "User",
@@ -84,10 +192,10 @@
       "phoneNumber": "Phone Number"
     },
     "columns": {
-      "name": "NAME",
-      "email": "EMAIL",
-      "role": "ROLE",
-      "status": "STATUS"
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status"
     },
     "actions": {
       "viewDetail": "View Assigned Stores",
@@ -134,7 +242,8 @@
     "cancel": "Batal",
     "save": "Simpan",
     "refresh": "Segarkan",
-    "loading": "Memuat data dashboard..."
+    "loading": "Memuat data dashboard...",
+    "close": "Tutup"
   },
   "assignButton": {
     "assignStores": "Atur Store",
@@ -169,8 +278,8 @@
       "phoneNumber": "Phone Number"
     },
     "columns": {
-      "name": "NAME",
-      "phoneNumber": "PHONE NUMBER"
+      "name": "Name",
+      "phoneNumber": "Phone Number"
     },
     "actions": {
       "viewDetail": "View Assigned Users",
@@ -197,7 +306,7 @@
       "deviceId": "ID Device"
     },
     "columns": {
-      "deviceId": "ID DEVICE"
+      "deviceId": "ID Device"
     },
     "actions": {
       "delete": "Hapus Device",
@@ -231,7 +340,7 @@
     "previousPage": "Halaman Sebelumnya",
     "nextPage": "Halaman Berikutnya",
     "page": "Halaman {{current}} dari {{total}}",
-    "actions": "AKSI",
+    "actions": "Aksi",
     "feedback": {
       "successTitle": "Berhasil!",
       "addSuccess": "{{entity}} baru berhasil ditambahkan.",
@@ -266,6 +375,7 @@
     "removeFile": "Hapus",
     "processing": "Memproses Database...",
     "uploadButton": "Upload & Sinkronisasi Database",
+    "downloadTemplate": "Unduh Template",
     "feedback": {
       "successTitle": "Sinkronisasi Berhasil!",
       "successMessage": "Database berhasil diupdate sesuai dengan file Excel yang diunggah.",
@@ -278,10 +388,19 @@
     "subtitle": "Konfigurasi parameter global dan tugas otomatis untuk aplikasi.",
     "sectionTitle": "Pembersihan Otomatis & Retensi",
     "warningTitle": "Peringatan Penghapusan Otomatis",
-    "warningText": "Sistem akan menjalankan pembersihan otomatis setiap tengah malam untuk menghapus log OTP secara permanen yang usianya melebihi batas waktu di bawah ini.",
-    "labelRetention": "Periode Retensi OTP (Hari)",
+    "warningText": "Setiap tengah malam sistem menghapus kode dan pesan OTP yang melewati retensi konten, lalu menghapus seluruh data OTP yang melewati retensi histori. Data yang dihapus tidak dapat dipulihkan.",
+    "labelContentRetention": "Retensi Konten OTP",
+    "labelHistoryRetention": "Retensi Histori OTP",
     "daysUnit": "Hari",
-    "recommendation": "Direkomendasikan: 7 - 14 Hari untuk menjaga performa database.",
+    "monthsUnit": "Bulan",
+    "contentRetentionHelp": "Lama kode dan pesan asli OTP disimpan. Setelah itu, OTP tetap tampil di daftar sebagai arsip dan tidak dapat ditampilkan lagi.",
+    "contentRecommendation": "Direkomendasikan: 7 - 14 hari.",
+    "historyRetentionHelp": "Lama detail penerimaan OTP (store, pengirim, saluran, waktu), catatan reveal, dan log email disimpan. Harus lebih lama dari retensi konten.",
+    "errors": {
+      "contentRange": "Masukkan bilangan bulat {{min}} - {{max}} hari.",
+      "historyRange": "Masukkan bilangan bulat {{min}} - {{max}} bulan.",
+      "historyTooShort": "Retensi histori harus lebih lama dari retensi konten (1 bulan dihitung {{days}} hari)."
+    },
     "saving": "Menyimpan...",
     "saveButton": "Simpan Pengaturan",
     "feedback": {
@@ -308,11 +427,13 @@
       "store": "Toko",
       "sender": "Pengirim",
       "revealStatus": "Status Reveal",
-      "revealedBy": "Direveal Oleh"
+      "emailed": "Email Dikirim Ke"
     },
     "status": {
       "revealed": "Ditampilkan",
-      "hidden": "Tersembunyi"
+      "hidden": "Tersembunyi",
+      "contentPurged": "Konten dihapus {{date}}",
+      "contentPurgedHint": "Kode dan pesan OTP telah dihapus sesuai masa retensi."
     },
     "pagination": {
       "showingPage": "Menampilkan halaman",
@@ -324,6 +445,29 @@
       "receivedEndDate": "Diterima (Tanggal Akhir)",
       "revealStartDate": "Direveal (Tanggal Awal)",
       "revealEndDate": "Direveal (Tanggal Akhir)"
+    }
+  },
+  "otpDetail": {
+    "title": "Detail OTP",
+    "openHint": "Lihat detail OTP",
+    "receivedOn": "Diterima di {{phone}}",
+    "receivedDate": "Waktu Diterima",
+    "channel": "Saluran",
+    "sender": "Pengirim",
+    "type": "Tipe",
+    "revealStatus": "Status Reveal",
+    "revealed": "Ditampilkan",
+    "hidden": "Tersembunyi"
+  },
+  "otpNotifications": {
+    "title": "Notifikasi Email",
+    "emptyTitle": "Tidak ada catatan email",
+    "emptyDescription": "Tidak ada email yang dikirim untuk OTP ini: tidak ada user aktif yang di-assign ke store, atau OTP diterima sebelum pencatatan email dimulai.",
+    "sentCount": "{{count}} terkirim",
+    "failedCount": "{{count}} gagal",
+    "status": {
+      "sent": "Terkirim",
+      "failed": "Gagal"
     }
   }
 }

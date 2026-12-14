@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserService } from '../services/UserService';
-import { ShieldCheck, ArrowRight, Loader2 } from 'lucide-react';
+import { ShieldCheck, ArrowRight, KeyRound, Users } from 'lucide-react';
+import { BlueAvatar, BlueBadge, BlueCard, BlueEmptyState, BlueSpinner } from '../components/blue';
 import type { User } from '../types/Model';
 
 /**
@@ -54,96 +55,98 @@ export default function Login() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-slate-900 p-4">
-      <div className="w-full max-w-lg p-8 bg-white rounded-xl shadow-xl space-y-6">
-        
-        {/* Header Judul & Keterangan Halaman Login */}
-        <div className="text-center">
-          <h1 className="text-3xl font-bold text-slate-900 mb-2">
-            Mock Login
-          </h1>
-          <p className="text-gray-500 text-sm">
-            Select an account to sign in to the portal
-          </p>
+    <div className="flex items-center justify-center min-h-screen bg-surface-medium p-4">
+      <div className="w-full max-w-md space-y-6">
+
+        {/* Logo Portal */}
+        <div className="flex items-center justify-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-brand text-ink-inverted flex items-center justify-center">
+            <KeyRound size={20} />
+          </div>
+          <span className="text-title-1 text-ink">OTP Portal</span>
         </div>
 
-        {/* Daftar Pilihan Akun Mock Login */}
-        <div className="space-y-3">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400">
-            Available Accounts:
-          </label>
+        <BlueCard elevated>
+          <div className="space-y-5">
 
-          {/* Kondisi Tampilan: Loading, Kosong, atau Daftar Tombol User */}
-          {isLoading ? (
-            <div className="flex items-center justify-center py-8 text-gray-400 gap-2 text-sm">
-              <Loader2 className="animate-spin" size={18} />
-              <span>Memuat daftar user...</span>
+            {/* Header Judul & Keterangan Halaman Login */}
+            <div className="text-center">
+              <h1 className="text-headline-3 text-ink mb-1">
+                Mock Login
+              </h1>
+              <p className="text-body-2 text-ink-medium">
+                Select an account to sign in to the portal
+              </p>
             </div>
-          ) : users.length === 0 ? (
-            <div className="text-center py-6 text-sm text-gray-400 italic bg-gray-50 rounded-lg border border-gray-100">
-              Tidak ada user aktif yang tersedia.
-            </div>
-          ) : (
-            <div className="max-h-80 overflow-y-auto space-y-2 pr-1 border border-gray-100 rounded-lg p-2 bg-gray-50/50 custom-scrollbar">
-              {users.map((user: any) => {
-                const isAdmin = user.isAdmin === true;
 
-                return (
-                  <button
-                    key={user.id}
-                    onClick={() => handleUserLogin(user)}
-                    className={`w-full flex items-center justify-between p-3 bg-white border rounded-lg transition-all group text-left shadow-2xs ${
-                      isAdmin 
-                        ? "border-slate-200 hover:bg-slate-50 hover:border-slate-400" 
-                        : "border-gray-100 hover:bg-emerald-50 hover:border-emerald-200"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      
-                      {/* Avatar Inisial */}
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 font-bold text-sm ${
-                        isAdmin 
-                          ? "bg-slate-900 text-emerald-400" 
-                          : "bg-emerald-100 text-emerald-600"
-                      }`}>
-                        {user.name.charAt(0).toUpperCase()}
-                      </div>
-                      
-                      {/* Informasi Nama & Email Akun */}
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <p className={`text-sm font-semibold truncate ${
-                            isAdmin ? "text-slate-900" : "text-slate-800 group-hover:text-emerald-700"
-                          }`}>
-                            {user.name}
-                          </p>
-                          
-                          {/* Badge Label Status Admin */}
-                          {isAdmin && (
-                            <span className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider bg-slate-800 text-emerald-400 px-1.5 py-0.5 rounded shadow-sm shrink-0">
-                              <ShieldCheck size={10} /> Admin
-                            </span>
-                          )}
+            {/* Daftar Pilihan Akun Mock Login */}
+            <div className="space-y-2">
+              <p className="text-label text-ink-medium">
+                Available Accounts:
+              </p>
+
+              {/* Kondisi Tampilan: Loading, Kosong, atau Daftar Tombol User */}
+              {isLoading ? (
+                <div className="flex items-center justify-center py-8 gap-3 text-body-2 text-ink-medium">
+                  <BlueSpinner size="sm" />
+                  <span>Memuat daftar user...</span>
+                </div>
+              ) : users.length === 0 ? (
+                <BlueEmptyState
+                  icon={<Users size={28} />}
+                  title="Tidak ada user aktif yang tersedia."
+                  className="rounded-lg bg-surface-low"
+                />
+              ) : (
+                <div className="max-h-80 overflow-y-auto rounded-lg border border-line-medium divide-y divide-line-medium custom-scrollbar">
+                  {users.map((user: any) => {
+                    const isAdmin = user.isAdmin === true;
+
+                    return (
+                      <button
+                        key={user.id}
+                        onClick={() => handleUserLogin(user)}
+                        className="w-full flex items-center justify-between gap-3 px-4 py-3 bg-surface hover:bg-info-lowest transition-colors group text-left"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+
+                          {/* Avatar Inisial */}
+                          <BlueAvatar name={user.name} />
+
+                          {/* Informasi Nama & Email Akun */}
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <p className="text-subtitle-2 text-ink truncate group-hover:text-info">
+                                {user.name}
+                              </p>
+
+                              {/* Badge Label Status Admin */}
+                              {isAdmin && (
+                                <BlueBadge color="blue" size="sm" icon={<ShieldCheck size={10} />}>
+                                  Admin
+                                </BlueBadge>
+                              )}
+                            </div>
+                            <p className="text-caption-1 text-ink-medium truncate mt-0.5">
+                              {user.email}
+                            </p>
+                          </div>
                         </div>
-                        <p className="text-xs text-gray-400 truncate mt-0.5">
-                          {user.email}
-                        </p>
-                      </div>
-                    </div>
-                    
-                    {/* Navigasi Icon */}
-                    <ArrowRight 
-                      size={16} 
-                      className={`shrink-0 transition-transform group-hover:translate-x-0.5 ${
-                        isAdmin ? "text-gray-300 group-hover:text-slate-600" : "text-gray-300 group-hover:text-emerald-600"
-                      }`} 
-                    />
-                  </button>
-                );
-              })}
+
+                        {/* Navigasi Icon */}
+                        <ArrowRight
+                          size={16}
+                          className="shrink-0 text-icon transition-transform group-hover:translate-x-0.5 group-hover:text-info"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-          )}
-        </div>
+
+          </div>
+        </BlueCard>
 
       </div>
     </div>

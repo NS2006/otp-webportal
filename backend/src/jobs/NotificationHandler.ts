@@ -1,5 +1,6 @@
 import { extractOtp } from "../controllers/IngestController.js";
 import { insertNewOTP, processOtpLogic } from "../controllers/OTPController.js";
+import { formatWib } from "../config/timezone.js";
 
 /**
  * Payload yang dikirim OTP Forwarder App (Android NotificationListenerService)
@@ -54,7 +55,7 @@ export async function handleNotification(
   }
 
   const timestamp = postedAt ?? Date.now();
-  const formattedTimestamp = new Date(timestamp).toLocaleString('id-ID');
+  const formattedTimestamp = formatWib(new Date(timestamp));
 
   console.log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   if(packageName?.startsWith("com.whatsapp")){  

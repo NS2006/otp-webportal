@@ -1,9 +1,14 @@
-import { FileSpreadsheet, Upload, AlertTriangle, RefreshCw } from "lucide-react";
+import { Download, FileSpreadsheet, Upload } from "lucide-react";
 import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ExcelService } from "../../services/ExcelService";
+import { BlueBanner, BlueButton, BlueCard, BlueLinkButton, cx } from "../../components/blue";
 import type { LayoutContextType } from "../../layouts/MainLayout";
+
+// File template matriks (disajikan statis dari folder public/templates) beserta nama file saat diunduh
+const TEMPLATE_URL = `${import.meta.env.BASE_URL}templates/template-matrix-otp-phone-number.xlsx`;
+const TEMPLATE_FILENAME = "Template Matrix OTP Phone Number.xlsx";
 
 /**
  * ImportExcel Page
@@ -91,38 +96,48 @@ export default function ImportExcel() {
     };
 
     return (
-        <div className="max-w-3xl mx-auto space-y-6">
+        <div className="max-w-3xl space-y-6">
 
-            {/* Header Judul & Deskripsi Halaman */}
-            <div>
-                <h1 className="text-2xl font-bold text-slate-800">{t("importExcel.title", "Import Excel Database")}</h1>
-                <p className="text-sm text-gray-500 mt-1">
-                    {t("importExcel.subtitle", "Upload your master spreadsheet to sync and update the database records.")}
-                </p>
+            {/* Header Judul & Deskripsi Halaman, dengan tombol unduh template di kanan */}
+            <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <h1 className="text-headline-3 text-ink">{t("importExcel.title", "Import Excel Database")}</h1>
+                    <p className="mt-1 text-body-2 text-ink-medium">
+                        {t("importExcel.subtitle", "Upload your master spreadsheet to sync and update the database records.")}
+                    </p>
+                </div>
+                <BlueLinkButton
+                    href={TEMPLATE_URL}
+                    download={TEMPLATE_FILENAME}
+                    prominence="secondary"
+                    size="sm"
+                    icon={<Download size={16} />}
+                    className="shrink-0"
+                >
+                    {t("importExcel.downloadTemplate", "Download Template")}
+                </BlueLinkButton>
             </div>
 
             {/* Warning Banner */}
-            <div className="bg-sky-50 border border-sky-200 rounded-xl p-4 flex items-start gap-3 text-sky-800">
-                <AlertTriangle className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
-                <div className="text-sm">
-                    <span className="font-semibold block mb-0.5">{t("importExcel.warningTitle", "Informasi Sinkronisasi")}</span>
-                    {t("importExcel.warningText", "Tindakan ini akan memperbarui data User/Store yang sudah ada dan menambahkan data baru. Penugasan (Responsibilities) untuk User dan Store yang ada di file Excel akan diganti sesuai matriks (YES/Kosong). Data lama di database yang tidak ada di Excel tidak akan terhapus.")}
-                </div>
-            </div>
+            <BlueBanner variant="info" title={t("importExcel.warningTitle", "Informasi Sinkronisasi")}>
+                {t("importExcel.warningText", "Tindakan ini akan memperbarui data User/Store yang sudah ada dan menambahkan data baru. Penugasan (Responsibilities) untuk User dan Store yang ada di file Excel akan diganti sesuai matriks (YES/Kosong). Data lama di database yang tidak ada di Excel tidak akan terhapus.")}
+            </BlueBanner>
 
             {/* Kontainer Utama Upload File */}
-            <div className="bg-white border border-gray-100 shadow-sm rounded-2xl p-6">
+            <BlueCard>
                 <form onSubmit={handleSubmit} className="space-y-6">
 
-                    {/* Drag and Drop Zone */}
+                    {/* Drag and Drop Zone: garis putus-putus, berubah biru saat hover / file diseret */}
                     <div
                         onDragOver={handleDragOver}
                         onDragLeave={handleDragLeave}
                         onDrop={handleDrop}
-                        className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors ${isDragging
-                            ? "border-emerald-500 bg-emerald-50/50"
-                            : "border-gray-200 hover:border-emerald-400 bg-slate-50/50"
-                            }`}
+                        className={cx(
+                            "rounded-lg border border-dashed p-8 text-center transition-colors",
+                            isDragging
+                                ? "border-info-border bg-info-lowest"
+                                : "border-line bg-surface-low hover:border-info-border hover:bg-info-lowest"
+                        )}
                     >
                         <input
                             type="file"
@@ -132,13 +147,13 @@ export default function ImportExcel() {
                             className="hidden"
                         />
                         <label htmlFor="excel-upload" className="cursor-pointer flex flex-col items-center">
-                            <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-3">
+                            <div className="w-12 h-12 bg-info-low text-info rounded-full flex items-center justify-center mb-3">
                                 <FileSpreadsheet size={24} />
                             </div>
-                            <span className="text-sm font-medium text-slate-700">
+                            <span className="text-subtitle-2 text-ink">
                                 {selectedFile ? selectedFile.name : t("importExcel.dropzoneText", "Klik untuk pilih file atau seret file Excel ke sini")}
                             </span>
-                            <span className="text-xs text-gray-400 mt-1">
+                            <span className="mt-1 text-caption-1 text-ink-low">
                                 {t("importExcel.supportedFormats", "Mendukung format .xlsx, .xls, atau .csv")}
                             </span>
                         </label>
@@ -146,47 +161,41 @@ export default function ImportExcel() {
 
                     {/* Informasi Detail File yang Dipilih */}
                     {selectedFile && (
-                        <div className="flex items-center justify-between bg-slate-50 px-4 py-3 rounded-lg border border-gray-100">
-                            <div className="flex items-center gap-2 text-sm text-slate-700">
-                                <FileSpreadsheet className="text-emerald-600" size={18} />
-                                <span className="font-medium">{selectedFile.name}</span>
-                                <span className="text-xs text-gray-400">
+                        <div className="flex items-center justify-between gap-3 rounded-lg border border-line-medium bg-surface-low px-4 py-3">
+                            <div className="flex min-w-0 items-center gap-2 text-body-2 text-ink">
+                                <FileSpreadsheet className="shrink-0 text-info" size={18} />
+                                <span className="truncate">{selectedFile.name}</span>
+                                <span className="shrink-0 text-caption-1 text-ink-low">
                                     ({(selectedFile.size / 1024).toFixed(1)} KB)
                                 </span>
                             </div>
-                            <button
-                                type="button"
+                            <BlueButton
+                                size="xs"
+                                prominence="tertiary"
+                                color="danger"
                                 onClick={() => setSelectedFile(null)}
-                                className="text-xs text-red-500 hover:text-red-700 font-medium"
                             >
                                 {t("importExcel.removeFile", "Hapus")}
-                            </button>
+                            </BlueButton>
                         </div>
                     )}
 
                     {/* Tombol Upload */}
                     <div className="flex justify-end gap-3 pt-2">
-                        <button
+                        <BlueButton
                             type="submit"
                             disabled={!selectedFile || isLoading}
-                            className="inline-flex items-center gap-2 px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl transition-colors font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                            loading={isLoading}
+                            icon={<Upload size={16} />}
                         >
-                            {isLoading ? (
-                                <>
-                                    <RefreshCw className="animate-spin" size={16} />
-                                    <span>{t("importExcel.processing", "Memproses Database...")}</span>
-                                </>
-                            ) : (
-                                <>
-                                    <Upload size={16} />
-                                    <span>{t("importExcel.uploadButton", "Upload & Sinkronisasi Database")}</span>
-                                </>
-                            )}
-                        </button>
+                            {isLoading
+                                ? t("importExcel.processing", "Memproses Database...")
+                                : t("importExcel.uploadButton", "Upload & Sinkronisasi Database")}
+                        </BlueButton>
                     </div>
 
                 </form>
-            </div>
+            </BlueCard>
         </div>
     );
 }

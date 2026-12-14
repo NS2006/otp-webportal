@@ -7,7 +7,9 @@ async function main() {
   // =====================================================================
   // 1. Clean up existing data (Optional, prevents duplicates on re-seed)
   // =====================================================================
+  await prisma.otpNotification.deleteMany();
   await prisma.otpReveal.deleteMany();
+  await prisma.otpContent.deleteMany();
   await prisma.otp.deleteMany();
   await prisma.userResponsibility.deleteMany();
   await prisma.user.deleteMany();
@@ -19,7 +21,7 @@ async function main() {
   // 2. Create System Settings
   // =====================================================================
   await prisma.systemSetting.create({
-    data: { id: 'default', otpRetentionDays: 7 },
+    data: { id: 'default', otpContentRetentionDays: 7, otpHistoryRetentionMonths: 6 },
   });
 
   // =====================================================================
@@ -35,6 +37,9 @@ async function main() {
     data: { name: 'Staff Bandung', email: 'staff2@otp.com', phoneNumber: '081234567892', isAdmin: false },
   });
   const users = [admin, staff1, staff2];
+
+  // User yang di-assign ke tiap store (untuk contoh log email notifikasi)
+  const recipientsByStore = new Map<number, typeof users>();
 
   // =====================================================================
   // 4. Create Stores
@@ -59,6 +64,9 @@ async function main() {
     ],
   });
 
+  recipientsByStore.set(storeA.id, [admin, staff1]);
+  recipientsByStore.set(storeB.id, [admin, staff2]);
+
   // =====================================================================
   // 6. Create Senders
   // =====================================================================
@@ -76,16 +84,26 @@ async function main() {
 
   console.log('Generating OTPs with AES-256-GCM encryption...');
 
-  for (let i = 0; i < 20; i++) {
+  // 20 OTP baru (konten masih ada) + 4 OTP lama (konten sudah di-purge / diarsipkan)
+  const RECENT_OTPS = 20;
+  const ARCHIVED_OTPS = 4;
+
+  for (let i = 0; i < RECENT_OTPS + ARCHIVED_OTPS; i++) {
+    const isArchived = i >= RECENT_OTPS;
+
     // Randomize basic fields
     const randomStore = stores[Math.floor(Math.random() * stores.length)]!;
     const randomSender = senders[Math.floor(Math.random() * senders.length)]!;
     const randomVia = channels[Math.floor(Math.random() * channels.length)]!;
     const randomType = types[Math.floor(Math.random() * types.length)]!;
 
-    // Generate dates (scattered over the last 5 days)
+    // Generate dates: OTP baru tersebar di 5 hari terakhir, OTP arsip berumur 10-60 hari
     const date = new Date();
-    date.setHours(date.getHours() - Math.floor(Math.random() * 120));
+    if (isArchived) {
+      date.setDate(date.getDate() - (10 + Math.floor(Math.random() * 50)));
+    } else {
+      date.setHours(date.getHours() - Math.floor(Math.random() * 120));
+    }
 
     // Generate Plaintext Code & Message
     const plainCode = randomType === 'code'
@@ -102,26 +120,52 @@ async function main() {
     const isRevealed = Math.random() > 0.5;
     const randomUser = users[Math.floor(Math.random() * users.length)]!;
 
+    // Contoh log email: semua penerima store terkirim, kecuali satu contoh gagal
+    const recipients = recipientsByStore.get(randomStore.id) ?? [];
+    const notifiedAt = new Date(date.getTime() + 1000 * 5);
+
     await prisma.otp.create({
       data: {
         receivedDate: date,
         receivedVia: randomVia,
         type: randomType,
 
-        // Save encrypted Code
-        code: encryptedCodeData.encrypted,
-        codeNonce: encryptedCodeData.nonce,
-        codeAuthTag: encryptedCodeData.authTag,
+        // Save encrypted Code & Message (OTP arsip tidak lagi memiliki konten)
+        ...(isArchived
+          ? { contentPurgedAt: new Date(date.getTime() + 1000 * 60 * 60 * 24 * 7) }
+          : {
+            content: {
+              create: {
+                code: encryptedCodeData.encrypted,
+                codeNonce: encryptedCodeData.nonce,
+                codeAuthTag: encryptedCodeData.authTag,
 
-        // Save encrypted Message
-        message: encryptedMessageData.encrypted,
-        messageNonce: encryptedMessageData.nonce,
-        messageAuthTag: encryptedMessageData.authTag,
+                message: encryptedMessageData.encrypted,
+                messageNonce: encryptedMessageData.nonce,
+                messageAuthTag: encryptedMessageData.authTag,
+              },
+            },
+          }),
 
         storeId: randomStore.id,
         senderId: randomSender.id,
 
         isRevealed: isRevealed,
+
+        notifications: {
+          create: recipients.map((user, idx) => {
+            const failed = i === 0 && idx === recipients.length - 1;
+            return {
+              userId: user.id,
+              recipientName: user.name,
+              recipientEmail: user.email,
+              status: failed ? 'FAILED' : 'SENT',
+              errorMessage: failed ? '550 5.1.1 Recipient address rejected (seed example)' : null,
+              smtpMessageId: failed ? null : `<seed-${i}-${idx}@otp.local>`,
+              sentAt: notifiedAt,
+            };
+          }),
+        },
 
         // If it's revealed, magically create the relation too!
         ...(isRevealed && {

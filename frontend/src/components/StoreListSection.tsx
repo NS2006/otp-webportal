@@ -1,7 +1,16 @@
 import { useState, useEffect } from "react";
-import { Store as StoreIcon, Search, ChevronLeft, ChevronRight, Phone, ShieldCheck, Loader2, RefreshCw } from "lucide-react"; 
+import { Store as StoreIcon, Search, Phone, ShieldCheck, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ResponsibilityService } from "../services/ResponsibilityService";
+import {
+  BlueBadge,
+  BlueCard,
+  BlueEmptyState,
+  BlueIconButton,
+  BluePagination,
+  BlueSpinner,
+  BlueTextField,
+} from "./blue";
 
 /**
  * StoreListSection Component
@@ -67,92 +76,93 @@ export default function StoreListSection({ userId }: { userId: number }) {
   const currentStores = filteredStores.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
-    <div id="stores-section" className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
-      
-      {/* Top Header Section: Judul, Total Counter, & Toolbar Kontrol */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
-        
-        {/* Judul & Badge Total Store Terkait */}
-        <div className="flex items-center gap-2">
-          <StoreIcon size={20} className="text-emerald-500" />
-          <h2 className="text-lg font-bold text-slate-800">{t("stores.title")}</h2>
-          <span className="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-1 rounded-full ml-2">
+    <BlueCard
+      id="stores-section"
+      // Header Kartu: Judul & Badge Total Store Terkait
+      title={
+        <span className="flex items-center gap-2">
+          <StoreIcon size={20} className="text-info shrink-0" />
+          <span>{t("stores.title")}</span>
+          <BlueBadge color="blue">
             {filteredStores.length} {t("stores.total")}
-          </span>
-        </div>
-
-        {/* Toolbar Kontrol: Refresh Button, Search Input, & Navigasi Pagination */}
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          
-          {/* Tombol Refresh Manual */}
-          <button
+          </BlueBadge>
+        </span>
+      }
+      // Sisi kanan header: salinan pagination (sama dengan footer, agar bisa pindah halaman tanpa scroll ke bawah) & tombol refresh
+      actions={
+        <>
+          {totalPages > 1 && !isLoading && (
+            <BluePagination current={currentPage} totalPages={totalPages} onChange={setCurrentPage} />
+          )}
+          <BlueIconButton
+            icon={<RefreshCw size={18} className={isLoading ? "animate-spin" : undefined} />}
+            aria-label="Refresh Stores"
+            title="Refresh Stores"
             onClick={() => setRefreshTrigger(prev => prev + 1)}
             disabled={isLoading}
-            className="p-2 rounded-lg text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 border border-gray-200 bg-white transition-colors disabled:opacity-50 shadow-sm"
-            title="Refresh Stores"
-          >
-            <RefreshCw size={16} className={isLoading ? "animate-spin text-emerald-500" : ""} />
-          </button>
-
-          {/* Kotak Input Pencarian */}
-          {stores.length > 0 && (
-            <div className="relative w-full sm:w-50">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t("stores.search")}
-                className="w-full pl-9 pr-4 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm"
-              />
-            </div>
-          )}
-
-          {/* Kontrol Navigasi Pagination */}
-          <div className={`flex items-center gap-1 shrink-0 bg-gray-50 border border-gray-200 rounded-lg p-1 transition-opacity ${totalPages <= 1 || isLoading ? "opacity-0 pointer-events-none" : "opacity-100"}`}>
-            <button onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))} disabled={currentPage === 1} className="p-1 rounded text-gray-600 hover:bg-white disabled:opacity-30 transition-colors">
-              <ChevronLeft size={16} />
-            </button>
-            <span className="text-xs font-medium text-slate-700 px-2">{currentPage}/{totalPages}</span>
-            <button onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))} disabled={currentPage === totalPages} className="p-1 rounded text-gray-600 hover:bg-white disabled:opacity-30 transition-colors">
-              <ChevronRight size={16} />
-            </button>
+          />
+        </>
+      }
+      // Kontrol Navigasi Pagination di footer kartu (disembunyikan saat data dimuat)
+      footer={
+        totalPages > 1 && !isLoading ? (
+          <div className="flex justify-end">
+            <BluePagination current={currentPage} totalPages={totalPages} onChange={setCurrentPage} />
           </div>
-        </div>
-      </div>
+        ) : undefined
+      }
+    >
+      <div className="space-y-4">
 
-      {/* Kondisi Konten: Loading, Kosong Total, Tidak Cocok Pencarian, atau Grid Data Store */}
-      {isLoading ? (
-        <div className="py-12 flex flex-col items-center text-emerald-500 gap-2">
-          <Loader2 className="animate-spin" size={24} />
-          <span className="text-sm font-medium text-gray-500">{t("common.loading", "Memuat assigned stores...")}</span>
-        </div>
-      ) : stores.length === 0 ? (
-        <div className="py-8 text-center text-gray-400 italic text-sm">{t("stores.empty")}</div>
-      ) : filteredStores.length === 0 ? (
-        <div className="py-8 text-center text-gray-400 italic text-sm">
-          {t("stores.notFound", { query: searchQuery })}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {currentStores.map((store: any) => (
-            <div key={store.id} className="p-4 rounded-xl border border-gray-100 bg-gray-50/50 hover:bg-white hover:shadow-md transition-all flex items-start justify-between gap-3">
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-slate-800 truncate">{store.name}</h3>
+        {/* Kotak Input Pencarian */}
+        {stores.length > 0 && (
+          <BlueTextField
+            type="text"
+            fieldSize="sm"
+            variant="outline"
+            leadingIcon={<Search size={16} />}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={t("stores.search")}
+            aria-label={t("stores.search")}
+            className="w-full sm:w-72"
+          />
+        )}
+
+        {/* Kondisi Konten: Loading, Kosong Total, Tidak Cocok Pencarian, atau Grid Data Store */}
+        {isLoading ? (
+          <div className="py-12 flex flex-col items-center gap-3">
+            <BlueSpinner size="lg" />
+            <span className="text-body-2 text-ink-medium">{t("common.loading", "Memuat assigned stores...")}</span>
+          </div>
+        ) : stores.length === 0 ? (
+          <BlueEmptyState icon={<StoreIcon size={28} />} title={t("stores.empty")} />
+        ) : filteredStores.length === 0 ? (
+          <BlueEmptyState
+            icon={<Search size={28} />}
+            title={t("stores.notFound", { query: searchQuery })}
+          />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {currentStores.map((store: any) => (
+              <div key={store.id} className="p-4 rounded-lg border border-line-medium bg-surface-low hover:bg-surface hover:border-info-border-low transition-colors flex items-start justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-subtitle-2 text-ink truncate">{store.name}</h3>
+                  </div>
+                  <p className="text-caption-1 text-ink-medium flex items-center gap-1.5 tabular-nums">
+                    <Phone size={14} className="text-icon" />
+                    {store.phoneNumber || "No phone number"}
+                  </p>
                 </div>
-                <p className="text-xs text-gray-500 flex items-center gap-1.5 font-mono">
-                  <Phone size={12} className="text-gray-400" />
-                  {store.phoneNumber || "No phone number"}
-                </p>
+                <BlueBadge color="green" icon={<ShieldCheck size={12} />} className="shrink-0">
+                  {t("stores.assignedBadge")}
+                </BlueBadge>
               </div>
-              <span className="inline-flex items-center gap-1 text-[11px] bg-emerald-100 text-emerald-800 font-medium px-2 py-0.5 rounded-md shrink-0">
-                <ShieldCheck size={12} /> {t("stores.assignedBadge")}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </BlueCard>
   );
 }

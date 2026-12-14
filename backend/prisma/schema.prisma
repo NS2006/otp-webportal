@@ -16,6 +16,7 @@ model User {
 
   userResponsibilities UserResponsibility[]
   otpReveals           OtpReveal[]
+  otpNotifications     OtpNotification[]
 
   @@map("users")
 }
@@ -53,30 +54,27 @@ model UserResponsibility {
   @@map("user_responsibilities")
 }
 
+// Header OTP: data umum yang tetap disimpan selama masa retensi histori (bulan)
 model Otp {
-  id           Int      @id @default(autoincrement())
-  receivedDate DateTime
-  receivedVia  String   @db.VarChar(4) // value -> WA, WA4B, or SMS
-  type         String   @db.VarChar(4) // value -> code or link
+  id              Int       @id @default(autoincrement())
+  receivedDate    DateTime
+  receivedVia     String    @db.VarChar(4) // value -> WA, WA4B, or SMS
+  type            String    @db.VarChar(4) // value -> code or link
 
-  
-  // AES-256-GCM
-  code         String   @db.Text //ciphertext (encrypted value)
-  codeNonce    Bytes
-  codeAuthTag  Bytes
+  isRevealed      Boolean   @default(false)
 
-  message         String? @db.Text //ciphertext (encrypted value)
-  messageNonce    Bytes?
-  messageAuthTag  Bytes?
+  // Waktu konten (kode & pesan) dihapus oleh job purge konten.
+  // null = konten masih tersedia di otp_contents.
+  contentPurgedAt DateTime?
 
-  isRevealed   Boolean  @default(false)
+  storeId         Int
+  senderId        Int
 
-  storeId      Int
-  senderId     Int
-
-  store        Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  sender       Sender    @relation(fields: [senderId], references: [id], onDelete: Cascade)
-  reveal       OtpReveal?
+  store           Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  sender          Sender            @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  content         OtpContent?
+  reveal          OtpReveal?
+  notifications   OtpNotification[]
 
   @@index([storeId, receivedDate(sort: Desc)])
   @@index([receivedDate(sort: Desc)])
@@ -84,6 +82,25 @@ model Otp {
   @@index([type])
   @@index([senderId])
   @@map("otps")
+}
+
+// Konten OTP yang sensitif (terenkripsi), relasi 1:1 dengan otps.
+// Dihapus oleh job purge konten setelah masa retensi konten (hari).
+model OtpContent {
+  otpId          Int     @id
+
+  // AES-256-GCM
+  code           String  @db.Text // ciphertext (encrypted value)
+  codeNonce      Bytes
+  codeAuthTag    Bytes
+
+  message        String? @db.Text // ciphertext (encrypted value)
+  messageNonce   Bytes?
+  messageAuthTag Bytes?
+
+  otp            Otp     @relation(fields: [otpId], references: [id], onDelete: Cascade)
+
+  @@map("otp_contents")
 }
 
 model OtpReveal {
@@ -100,9 +117,31 @@ model OtpReveal {
   @@map("otp_reveals")
 }
 
+// Log email notifikasi OTP: satu baris per penerima per OTP.
+// Nama & email disalin saat pengiriman agar tetap terbaca walau user berubah/dihapus.
+model OtpNotification {
+  id             Int      @id @default(autoincrement())
+  otpId          Int
+  userId         Int?
+  recipientName  String   @db.VarChar(255)
+  recipientEmail String   @db.VarChar(255)
+  status         String   @db.VarChar(10) // value -> SENT or FAILED
+  errorMessage   String?  @db.VarChar(255)
+  smtpMessageId  String?  @db.VarChar(255)
+  sentAt         DateTime @default(now())
+
+  otp            Otp      @relation(fields: [otpId], references: [id], onDelete: Cascade)
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([otpId])
+  @@index([userId])
+  @@map("otp_notifications")
+}
+
 model SystemSetting {
-  id               String @id @default("default")
-  otpRetentionDays Int    @default(7) // Default: 7 hari
+  id                        String @id @default("default")
+  otpContentRetentionDays   Int    @default(7) // Kode & pesan OTP, dalam hari
+  otpHistoryRetentionMonths Int    @default(6) // Seluruh data OTP (header, reveal, notifikasi), dalam bulan
 
   @@map("system_settings")
 }

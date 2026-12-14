@@ -1,22 +1,53 @@
 import { useState, useEffect } from "react";
-import { Settings, Save, Clock, ShieldAlert, Loader2 } from "lucide-react";
+import { Save, Clock, ShieldAlert } from "lucide-react";
 import { useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { SettingsService } from "../../services/SettingsService";
+import { RETENTION_LIMITS, SettingsService } from "../../services/SettingsService";
+import { BlueBanner, BlueButton, BlueCard, BlueSpinner, BlueTextField } from "../../components/blue";
 import type { LayoutContextType } from "../../layouts/MainLayout";
 
 /**
  * ManageSettings Page
  * 
- * Halaman untuk mengkonfigurasi pengaturan durasi penyimpanan log OTP yang berjalan secara otomatis.
+ * Halaman untuk mengkonfigurasi masa penyimpanan OTP yang dibersihkan otomatis:
+ * - Konten OTP (kode & pesan) dalam hitungan hari
+ * - Histori OTP (data penerimaan, reveal, dan log email) dalam hitungan bulan
  */
 export default function ManageSettings() {
   const { t } = useTranslation();
   
-  // State lokal untuk menyimpan konfigurasi jumlah hari retensi, status loading data, dan status proses penyimpanan
-  const [retentionDays, setRetentionDays] = useState<number>(7);
+  // State lokal untuk konfigurasi retensi (disimpan sebagai teks agar input bisa dikosongkan saat mengetik),
+  // status loading data, dan status proses penyimpanan
+  const [contentDays, setContentDays] = useState<string>("7");
+  const [historyMonths, setHistoryMonths] = useState<string>("6");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+
+  const { contentDays: contentLimits, historyMonths: historyLimits, minDaysPerMonth } = RETENTION_LIMITS;
+
+  /**
+   * Memvalidasi input retensi. Aturan sama dengan validasi di backend:
+   * bilangan bulat dalam batas, dan histori harus lebih lama dari konten
+   * (1 bulan dihitung 28 hari, bulan terpendek).
+   */
+  const validate = (): { contentError?: string; historyError?: string } => {
+    const days = Number(contentDays);
+    const months = Number(historyMonths);
+    const errors: { contentError?: string; historyError?: string } = {};
+
+    if (contentDays.trim() === "" || !Number.isInteger(days) || days < contentLimits.min || days > contentLimits.max) {
+      errors.contentError = t("manageSettings.errors.contentRange", { min: contentLimits.min, max: contentLimits.max });
+    }
+    if (historyMonths.trim() === "" || !Number.isInteger(months) || months < historyLimits.min || months > historyLimits.max) {
+      errors.historyError = t("manageSettings.errors.historyRange", { min: historyLimits.min, max: historyLimits.max });
+    }
+    if (!errors.contentError && !errors.historyError && days >= months * minDaysPerMonth) {
+      errors.historyError = t("manageSettings.errors.historyTooShort", { days: minDaysPerMonth });
+    }
+    return errors;
+  };
+
+  const { contentError, historyError } = validate();
 
   // Mengambil fungsi penampil modal feedback global dari parent layout
   const { showFeedbackModal } = useOutletContext<LayoutContextType>();
@@ -28,7 +59,8 @@ export default function ManageSettings() {
     const fetchSettings = async () => {
       try {
         const data = await SettingsService.getSettings();
-        setRetentionDays(data.otpRetentionDays);
+        setContentDays(String(data.otpContentRetentionDays));
+        setHistoryMonths(String(data.otpHistoryRetentionMonths));
       } catch (error) {
         console.error(error);
       } finally {
@@ -43,10 +75,14 @@ export default function ManageSettings() {
    */
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (contentError || historyError) return;
     setIsSaving(true);
 
     try {
-      await SettingsService.updateSettings(retentionDays);
+      await SettingsService.updateSettings({
+        otpContentRetentionDays: Number(contentDays),
+        otpHistoryRetentionMonths: Number(historyMonths),
+      });
       showFeedbackModal(
         "success", 
         t("manageSettings.feedback.successTitle", "Saved!"), 
@@ -66,101 +102,119 @@ export default function ManageSettings() {
   // Tampilan loading
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-64 text-emerald-500">
-        <Loader2 className="animate-spin" size={32} />
+      <div className="flex justify-center items-center h-64">
+        <BlueSpinner size="lg" />
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      
+    <div className="max-w-3xl space-y-6">
+
       {/* Header Judul & Deskripsi Halaman */}
-      <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <Settings size={24} />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold text-slate-800">
-              {t("manageSettings.title", "System Settings")}
-            </h2>
-            <p className="text-sm text-gray-500">
-              {t("manageSettings.subtitle", "Configure global parameters and automated jobs for the application.")}
-            </p>
-          </div>
-        </div>
+      <div>
+        <h1 className="text-headline-3 text-ink">
+          {t("manageSettings.title", "System Settings")}
+        </h1>
+        <p className="mt-1 text-body-2 text-ink-medium">
+          {t("manageSettings.subtitle", "Configure global parameters and automated jobs for the application.")}
+        </p>
       </div>
 
-      {/* Kontainer Utama Form Pengaturan */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        
-        {/* Header Bagian Pengaturan */}
-        <div className="p-6 border-b border-gray-100 bg-gray-50/50">
-          <div className="flex items-center gap-2">
-            <Clock size={18} className="text-slate-600" />
-            <h3 className="font-semibold text-slate-800">
+      {/* Kontainer Utama Form Pengaturan (form membungkus kartu agar tombol Save di footer tetap ikut submit) */}
+      <form onSubmit={handleSave}>
+        <BlueCard
+          // Header Bagian Pengaturan
+          title={
+            <span className="flex items-center gap-2">
+              <Clock size={18} className="text-icon" />
               {t("manageSettings.sectionTitle", "Auto-Cleanup & Retention")}
-            </h3>
-          </div>
-        </div>
-
-        <form onSubmit={handleSave} className="p-6 space-y-6">
-          
-          {/* Banner Warning */}
-          <div className="bg-amber-50 border border-amber-100 rounded-lg p-4 flex gap-3">
-            <ShieldAlert className="text-amber-600 shrink-0 mt-0.5" size={18} />
-            <div className="text-sm text-amber-800">
-              <strong className="block mb-1">
-                {t("manageSettings.warningTitle", "Automated Deletion Warning")}
-              </strong>
-              {t("manageSettings.warningText", "The system will run an automated cleanup every midnight to permanently delete OTP logs that exceed the time limit below.")}
-            </div>
-          </div>
-
-          {/* Input Pengaturan Durasi */}
-          <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-2">
-              {t("manageSettings.labelRetention", "OTP Retention Period (Days)")}
-            </label>
-            <div className="flex items-center gap-3">
-              <input
-                type="number"
-                min="1"
-                max="365"
-                value={retentionDays}
-                onChange={(e) => setRetentionDays(Number(e.target.value))}
-                className="w-32 border border-gray-200 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-slate-800"
-                required
-              />
-              <span className="text-sm text-gray-500 font-medium">
-                {t("manageSettings.daysUnit", "Days")}
-              </span>
-            </div>
-            <p className="text-xs text-gray-400 mt-2">
-              {t("manageSettings.recommendation", "Recommended: 7 - 14 Days to maintain database performance.")}
-            </p>
-          </div>
-
-          {/* Tombol Save*/}
-          <div className="pt-4 flex justify-end border-t border-gray-100">
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="flex items-center gap-2 px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-semibold transition-colors disabled:opacity-50"
-            >
-              {isSaving ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
-              <span>
-                {isSaving 
-                  ? t("manageSettings.saving", "Saving...") 
+            </span>
+          }
+          // Tombol Save
+          footer={
+            <div className="flex justify-end">
+              <BlueButton
+                type="submit"
+                loading={isSaving}
+                disabled={Boolean(contentError || historyError)}
+                icon={<Save size={18} />}
+              >
+                {isSaving
+                  ? t("manageSettings.saving", "Saving...")
                   : t("manageSettings.saveButton", "Save Settings")
                 }
-              </span>
-            </button>
-          </div>
+              </BlueButton>
+            </div>
+          }
+        >
+          <div className="space-y-6">
 
-        </form>
-      </div>
+            {/* Banner Warning */}
+            <BlueBanner
+              variant="alert"
+              icon={<ShieldAlert size={18} />}
+              title={t("manageSettings.warningTitle", "Automated Deletion Warning")}
+            >
+              {t("manageSettings.warningText", "Every midnight the system removes OTP codes and messages older than the content retention, then deletes whole OTP records older than the history retention. Deleted data cannot be restored.")}
+            </BlueBanner>
+
+            {/* Retensi konten OTP (satuan hari ditampilkan di dalam field) */}
+            <div>
+              <BlueTextField
+                type="number"
+                inputMode="numeric"
+                min={contentLimits.min}
+                max={contentLimits.max}
+                step={1}
+                value={contentDays}
+                onChange={(e) => setContentDays(e.target.value)}
+                label={t("manageSettings.labelContentRetention", "OTP Content Retention")}
+                trailing={
+                  <span className="text-body-2 text-ink-medium">
+                    {t("manageSettings.daysUnit", "Days")}
+                  </span>
+                }
+                error={contentError}
+                className="w-full sm:w-60"
+                required
+              />
+              {/* Keterangan di luar field agar tidak terpotong oleh lebar input */}
+              <p className="mt-1 text-caption-1 text-ink-medium">
+                {t("manageSettings.contentRetentionHelp", "How long the OTP code and original message are kept. After this, the OTP stays in the list as archived and can no longer be revealed.")}
+              </p>
+              <p className="mt-0.5 text-caption-1 text-ink-medium">
+                {t("manageSettings.contentRecommendation", "Recommended: 7 - 14 days.")}
+              </p>
+            </div>
+
+            {/* Retensi histori OTP (satuan bulan) */}
+            <div>
+              <BlueTextField
+                type="number"
+                inputMode="numeric"
+                min={historyLimits.min}
+                max={historyLimits.max}
+                step={1}
+                value={historyMonths}
+                onChange={(e) => setHistoryMonths(e.target.value)}
+                label={t("manageSettings.labelHistoryRetention", "OTP History Retention")}
+                trailing={
+                  <span className="text-body-2 text-ink-medium">
+                    {t("manageSettings.monthsUnit", "Months")}
+                  </span>
+                }
+                error={historyError}
+                className="w-full sm:w-60"
+                required
+              />
+              <p className="mt-1 text-caption-1 text-ink-medium">
+                {t("manageSettings.historyRetentionHelp", "How long the OTP receipt details (store, sender, channel, time), reveal records and email logs are kept. Must be longer than the content retention.")}
+              </p>
+            </div>
+          </div>
+        </BlueCard>
+      </form>
     </div>
   );
 }
